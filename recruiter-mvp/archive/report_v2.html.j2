@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лонгліст: {{ profile.title }}</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e4e7ec;--accent:#2f5597;
+--good:#1a7f4b;--goodbg:#e3f4ea;--mid:#9a6700;--midbg:#fff4d6;--warn:#b54708;--warnbg:#fdebd3;--bad:#b42318;--badbg:#fde8e7}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1c2027;--ink:#e6e8ec;--muted:#98a2b3;--line:#2c323c;
+--accent:#7aa2e3;--good:#5dd39e;--goodbg:#173326;--mid:#f0c35a;--midbg:#3a2f12;--warn:#f5a35c;--warnbg:#3a2614;--bad:#ff8a80;--badbg:#3d1c1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 10px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pct{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.g-confirmed{background:var(--goodbg);color:var(--good)}.g-verify{background:var(--midbg);color:var(--mid)}
+.g-weak{background:var(--warnbg);color:var(--warn)}.g-failed{background:var(--badbg);color:var(--bad)}
+.g-excluded{background:var(--line);color:var(--muted)}
+.r-shortlist{color:var(--good)}.r-maybe{color:var(--mid)}.r-reject{color:var(--bad)}.r-cannot_assess{color:var(--muted)}
+.hm{width:34px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;border-radius:4px}
+.s-hi{background:var(--goodbg);color:var(--good)}.s-md{background:var(--midbg);color:var(--mid)}.s-lo{background:var(--badbg);color:var(--bad)}
+.s-na{background:var(--line);color:var(--muted)}
+.range{position:relative;height:6px;background:var(--line);border-radius:3px;margin-top:4px;min-width:80px}
+.range i{position:absolute;top:0;height:100%;background:var(--accent);border-radius:3px;opacity:.85}
+.cand h3{margin:0;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.grid h4{margin:0 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+ul{margin:0;padding-left:18px}li{margin:2px 0}
+.warn li{color:var(--bad)}
+details summary{cursor:pointer;color:var(--accent);margin-top:10px}
+a{color:var(--accent)}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.req-m{font-weight:600}
+.flag{font-size:13px;margin:6px 0 0}
+.f-bad{color:var(--bad)}.f-mid{color:var(--mid)}.f-warn{color:var(--warn)}.f-muted{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.tile{border-radius:10px;padding:12px;border:1px solid var(--line);background:var(--card)}
+.tile b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px}
+.verdict{font-size:16px;margin:0}
+label.pick{font-size:13px;user-select:none;cursor:pointer}
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.sec-title{display:flex;align-items:baseline;gap:10px;margin:28px 0 10px}
+.sec-title h2{margin:0}
+.compact .cbody{display:none}
+.compact.open .cbody{display:block}
+</style>
+</head>
+<body><div class="wrap">
+{% set cls = {'3':'s-hi','2':'s-md','1':'s-lo','0':'s-lo','nodata':'s-na'} %}
+{% set lbl = {'3':'3','2':'2','1':'1','0':'0','nodata':'—'} %}
+{% set gcls = {'pass':'s-hi','unknown':'s-na','fail':'s-lo'} %}
+{% macro rng(ev) -%}
+{%- if ev.pct_low|round(0) == ev.pct_high|round(0) -%}{{ '%.0f'|format(ev.pct_low) }}%{%- else -%}{{ '%.0f'|format(ev.pct_low) }}–{{ '%.0f'|format(ev.pct_high) }}%{%- endif -%}
+{%- endmacro %}
+
+<h1>Лонгліст: {{ profile.title }}</h1>
+<div class="muted small">Сформовано {{ generated }} · оцінено кандидатів: {{ total }}{% if cands|length != total %} · у звіті: {{ cands|length }}{% endif %}</div>
+
+<div class="box" style="margin-top:16px">
+  {% if counts.confirmed %}
+  <p class="verdict"><b>Дзвонити першими: {{ counts.confirmed }}.</b> Ще {{ counts.verify }} — уточнити обовʼязкове на першому дзвінку.</p>
+  {% elif counts.verify %}
+  <p class="verdict"><b>Шортлиста поки немає:</b> жоден кандидат не підтвердив усе обовʼязкове резюме. {{ counts.verify }} — на уточнення дзвінком.</p>
+  {% else %}
+  <p class="verdict"><b>Шортлиста немає:</b> жоден кандидат не виконує обовʼязкові вимоги. Варто переглянути профіль або джерела пошуку.</p>
+  {% endif %}
+  <div class="tiles">
+  {% for g in groups %}
+    <div class="tile"><b>{{ counts[g] }}</b><span class="pill g-{{ g }}">{{ group_ua[g] }}</span><div class="small muted" style="margin-top:4px">{{ group_hint[g] }}</div></div>
+  {% endfor %}
+  </div>
+  {% if funnel %}
+  <div class="scroll"><table class="small">
+    <tr><th>Джерело</th><th class="num">Знайдено</th><th class="num">Видно без акаунта</th><th class="num">Переглянуто</th><th class="num">Відібрано</th><th class="num">Оцінено</th></tr>
+    {% for s in funnel %}
+    <tr><td>{{ s.source }}{% if s.queries %}<details><summary class="small">запити ({{ s.queries|length }})</summary><ul class="small">{% for q in s.queries %}<li>{{ q.query }} — {{ q.found if q.found is not none else '—' }}</li>{% endfor %}</ul></details>{% endif %}</td>
+      {% for k in ['found', 'visible', 'viewed', 'selected'] %}<td class="num">{% if s[k] is none or (s[k] == 0 and s[k ~ '_partial']) %}—{% else %}{{ '≥' if s[k ~ '_partial'] }}{{ s[k] }}{% endif %}</td>{% endfor %}
+      <td class="num">{{ s.evaluated }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% endif %}
+</div>
+
+<details class="box">
+  <summary style="margin:0"><b>Профіль вакансії і як рахується оцінка</b></summary>
+  <div style="margin-top:10px"><b>Рівень:</b> {{ profile.seniority }} · <b>Локація/формат:</b> {{ profile.location }} · <b>Бюджет:</b> {{ profile.salary }}</div>
+  <p style="margin:8px 0">{{ profile.summary }}</p>
+  {% if profile.gates %}
+  <table><tr><th>ID</th><th>Жорстка умова (так/ні)</th><th>Залежить від</th></tr>
+    {% for g in profile.gates %}<tr><td>{{ g.id }}</td><td class="req-m">{{ g.text }}</td><td>{{ g.requires|join(', ') }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+  <table style="margin-top:8px">
+    <tr><th>ID</th><th>Вимога</th><th>Тип</th><th>Вага</th></tr>
+    {% for r in profile.requirements %}
+    <tr><td>{{ r.id }}</td><td class="{{ 'req-m' if r.type=='must' }}">{{ r.text }}</td>
+        <td>{{ 'обовʼязково' if r.type=='must' else 'бажано' }}</td><td>{{ r.weight }}</td></tr>
+    {% endfor %}
+  </table>
+  {% if profile.exclude_employers %}<p class="small" style="margin:8px 0 0"><b>Не пропонуємо поточних співробітників:</b> {{ profile.exclude_employers|join(', ') }}</p>{% endif %}
+  <p class="small muted" style="margin:8px 0 0">Кожна вимога оцінюється 0–3 з цитатою з резюме (3 — повністю, 2 — переважно, 1 — частково, 0 — ні, «—» — у резюме немає даних).
+  Рейтинг іде <b>спершу за групою</b> (підтверджено → уточнити → слабко → не виконано → виключено), всередині групи — за рекомендацією ШІ і обережним %.
+  <b>% показано діапазоном:</b> нижня межа — якщо всього, чого немає в резюме, у кандидата немає; верхня — якщо все це є. Чим ширший діапазон, тим менше видно з резюме.
+  Жорсткі умови не мають ваги: не виконана — кандидат у групі «Не виконано»; умова, яка неможлива без іншої невиконаної (напр. свідоцтво адвоката без юридичної освіти), теж не виконана.
+  Перерви в карʼєрі, вік, ВНЗ тощо на оцінку не впливають; дата народження і вік прибираються з тексту резюме до оцінки. Оцінки ШІ — первинний скринінг, рішення за рекрутером.</p>
+</details>
+
+<div id="bar">
+  <span class="small muted">Показати:</span>
+  <button class="on" data-f="all">усіх ({{ cands|length }})</button>
+  {% for g in groups %}{% if counts[g] %}<button data-f="{{ g }}">{{ group_ua[g] }} ({{ counts[g] }})</button>{% endif %}{% endfor %}
+  <span id="cnt" class="small muted" style="margin-left:auto">Відібрано: 0</span>
+  <button onclick="copyPicked()">Скопіювати відібраних</button>
+</div>
+
+<h2>Рейтинг</h2>
+<div class="box scroll">
+<table id="rank">
+<tr><th>#</th><th>Кандидат</th><th>Група</th><th title="Діапазон: «немає даних» = 0 … = 3">%</th><th title="Яка частка ваги вимог оцінена (решта — немає даних)">Дані</th><th>ШІ</th>
+{% for g in profile.gates %}<th class="hm" title="{{ g.text }}">{{ g.id }}</th>{% endfor %}
+{% for r in profile.requirements %}<th class="hm" title="{{ r.text }}">{{ r.id }}</th>{% endfor %}</tr>
+{% for c in cands %}{% set ev = c.ev %}
+<tr data-g="{{ ev.group }}"><td>{{ loop.index }}</td>
+<td><a href="#c{{ loop.index }}">{{ c.name }}</a>{% if c.url %} <a class="small" href="{{ c.url }}" target="_blank" rel="noopener" title="Профіль на сайті-джерелі">{{ c.source or 'профіль' }} ↗</a>{% endif %}<div class="small muted">{{ c.title }}{% if c.over_budget %} · <span class="f-bad">понад бюджет ({{ c.salary }})</span>{% endif %}{% if ev.excluded %} · <span class="f-muted">працює в {{ ev.excluded_by|join(', ') }}</span>{% endif %}{% if c.dups %} · <span class="f-warn">можливий дубль №{{ c.dups|join(', №') }}</span>{% endif %}</div></td>
+<td><span class="pill g-{{ ev.group }}">{{ group_ua[ev.group] }}</span></td>
+<td class="pct">{{ rng(ev) }}<div class="range"><i style="left:{{ ev.pct_low }}%;width:{{ [ev.pct_high - ev.pct_low, 1.5]|max }}%"></i></div></td>
+<td class="small num">{{ ev.coverage_pct }}%{% if ev.low_coverage %} <span class="f-warn" title="Покриття нижче {{ coverage_min }}%">мало</span>{% endif %}</td>
+<td class="small"><span class="r-{{ ev.recommendation }}">{{ rec_ua[ev.recommendation] }}</span>{% if ev.rec_conflict %} <span class="f-warn" title="{{ ev.rec_conflict }}">⚠</span>{% endif %}</td>
+{% for g in profile.gates %}{% set s = c.gate_status[g.id].status %}<td class="hm {{ gcls[s] }}">{{ gate_ua[s] }}</td>{% endfor %}
+{% for r in profile.requirements %}{% set s = c.req_scores.get(r.id, {}).get('score', 'nodata')|string %}
+<td class="hm {{ cls[s] }}">{{ lbl[s] }}</td>{% endfor %}
+</tr>
+{% endfor %}
+</table>
+</div>
+
+{% for g in groups %}{% set members = cands|selectattr('ev.group', 'equalto', g)|list %}{% if members %}
+<div class="sec-title" data-sec="{{ g }}"><h2>{{ group_ua[g] }} · {{ members|length }}</h2><span class="small muted">{{ group_hint[g] }}</span></div>
+{% for c in cands %}{% if c.ev.group == g %}{% set ev = c.ev %}{% set compact = g in ['failed', 'excluded'] %}
+<div class="box cand{{ ' compact' if compact }}" id="c{{ loop.index }}" data-g="{{ g }}">
+  <div class="head">
+    <div>
+      <h3>{{ loop.index }}. {{ c.name }} <span class="pct">— {{ rng(ev) }}</span></h3>
+      <div class="muted small">{{ c.title }}{% if c.location %} · {{ c.location }}{% endif %}{% if c.experience_years %} · досвід {{ '%g'|format(c.experience_years) }} р.{% endif %}{% if c.salary %} · {% if c.over_budget %}<span class="f-bad">очікування {{ c.salary }} — понад бюджет</span>{% else %}очікування {{ c.salary }}{% endif %}{% endif %}{% if c.source %} · {{ c.source }}{% endif %}</div>
+      {% if c.url %}<div class="small"><a href="{{ c.url }}" target="_blank" rel="noopener">{% if c.source %}Профіль на {{ c.source }} ↗{% else %}Відкрити резюме ↗{% endif %}</a>{% if resume_files and resume_files.get(c.url) %} · <a href="{{ resume_files[c.url] }}" target="_blank">збережене резюме</a>{% endif %}</div>{% endif %}
+    </div>
+    <div style="text-align:right">
+      <span class="pill g-{{ g }}">{{ group_ua[g] }}</span>
+      <div class="small">ШІ: <span class="r-{{ ev.recommendation }}">{{ rec_ua[ev.recommendation] }}</span></div>
+      <div class="small muted">оцінено {{ ev.coverage_pct }}% вимог за вагою · за наявними даними {{ '%.0f'|format(c.match_pct) }}%</div>
+      <div class="small muted">впевненість: {{ {'high':'висока','medium':'середня','low':'низька'}[ev.confidence] }}</div>
+      <label class="pick"><input type="checkbox" class="pk" data-id="{{ c.id }}" data-name="{{ c.name }}" data-url="{{ c.url or '' }}" data-pct="{{ rng(ev) }}" data-g="{{ group_ua[g] }}"> відібрати</label>
+    </div>
+  </div>
+  {% if ev.excluded %}<p class="flag f-muted"><b>Виключено:</b> зараз працює в {{ ev.excluded_by|join(', ') }} (список виключень вакансії).</p>{% endif %}
+  {% if ev.failed_must or ev.failed_gates %}<p class="flag f-bad"><b>Не виконано:</b> {{ (ev.failed_gates + ev.failed_must)|join('; ') }}</p>{% endif %}
+  {% if ev.weak_must %}<p class="flag f-warn"><b>Виконано частково (бал 1):</b> {{ ev.weak_must|join('; ') }}</p>{% endif %}
+  {% if ev.unknown_must or ev.unknown_gates %}<p class="flag f-mid"><b>Немає в резюме, уточнити на дзвінку:</b> {{ (ev.unknown_gates + ev.unknown_must)|join('; ') }}</p>{% endif %}
+  {% if ev.rec_conflict %}<p class="flag f-warn"><b>Розбіжність:</b> {{ ev.rec_conflict }}</p>{% endif %}
+  {% if ev.mentions_excluded %}<p class="flag f-muted">У резюме згадується {{ ev.mentions_excluded|join(', ') }} (не як поточне місце роботи) — колишній співробітник чи контрагент, уточніть.</p>{% endif %}
+  {% if ev.employer_unknown %}<p class="flag f-muted">Поточне місце роботи не перевірене на виключення (стара оцінка) — перегляньте вручну.</p>{% endif %}
+  {% if c.dups %}<p class="flag f-warn">Можливо, та сама людина, що й №{{ c.dups|join(', №') }} (схожий текст резюме на іншому порталі).</p>{% endif %}
+  {% if ev.low_coverage %}<p class="flag f-warn">Оцінено менше {{ coverage_min }}% вимог за вагою — резюме бідне, висновки ненадійні.</p>{% endif %}
+  <p style="margin:10px 0 0">{{ ev.summary }}</p>
+  {% if compact %}<button class="small" style="margin-top:8px" onclick="this.closest('.cand').classList.toggle('open')">Деталі</button>{% endif %}
+  <div class="cbody">
+  <div class="grid">
+    <div><h4>Сильні сторони</h4><ul>{% for s in ev.strengths %}<li>{{ s }}</li>{% endfor %}</ul></div>
+    <div><h4>Слабкі сторони</h4><ul>{% for s in ev.weaknesses %}<li>{{ s }}</li>{% endfor %}</ul></div>
+    <div><h4>Суперечності та ризики</h4>{% if ev.contradictions %}<ul class="warn">{% for s in ev.contradictions %}<li>{{ s }}</li>{% endfor %}</ul>{% else %}<span class="muted small">Не виявлено</span>{% endif %}</div>
+  </div>
+  <div style="margin-top:12px"><h4 class="muted small" style="margin:0 0 4px;text-transform:uppercase">Питання для першого дзвінка</h4>
+    <ol style="margin:0;padding-left:20px">{% for q in ev.call_questions %}<li>{{ q }}</li>{% endfor %}</ol></div>
+  <details><summary>Оцінка за вимогами</summary>
+    <table style="margin-top:6px">
+    {% for gg in profile.gates %}{% set x = c.gate_status[gg.id] %}
+    <tr><td class="hm {{ gcls[x.status] }}">{{ gate_ua[x.status] }}</td>
+        <td><span class="req-m">{{ gg.id }}. {{ gg.text }}</span><div class="small muted">{{ x.evidence }}{% if x.note %} · <b>{{ x.note }}</b>{% endif %}</div></td></tr>
+    {% endfor %}
+    {% for r in profile.requirements %}{% set x = c.req_scores.get(r.id, {}) %}{% set s = x.get('score', 'nodata')|string %}
+    <tr><td class="hm {{ cls[s] }}">{{ lbl[s] }}</td>
+        <td><span class="{{ 'req-m' if r.type=='must' }}">{{ r.id }}. {{ r.text }}</span><div class="small muted">{{ x.get('evidence','') }}</div></td></tr>
+    {% endfor %}
+    {% if ev.current_employers is defined and ev.current_employers is not none %}
+    <tr><td></td><td class="small muted">Поточне місце роботи за резюме: {{ ev.current_employers|join(', ') if ev.current_employers else 'не вказано / зараз не працює' }}</td></tr>
+    {% endif %}
+    </table>
+  </details>
+  </div>
+</div>
+{% endif %}{% endfor %}
+{% endif %}{% endfor %}
+
+<p class="small muted">Звіт згенеровано автоматично (оцінки: {{ models|join(', ') }}). Контакти кандидатів відкривайте лише для відібраних.</p>
+</div>
+<script>
+const KEY = "picked:" + document.title;
+let picked = {};
+try { picked = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const boxes = document.querySelectorAll(".pk");
+function upd(){ document.getElementById("cnt").textContent = "Відібрано: " + Object.keys(picked).length;
+  try { localStorage.setItem(KEY, JSON.stringify(picked)); } catch (e) {} }
+boxes.forEach(b => { b.checked = !!picked[b.dataset.id];
+  b.onchange = () => { if (b.checked) picked[b.dataset.id] = 1; else delete picked[b.dataset.id]; upd(); }; });
+upd();
+function copyPicked(){
+  const lines = [...boxes].filter(b => b.checked).map(b => `${b.dataset.name} — ${b.dataset.g} — ${b.dataset.pct} — ${b.dataset.url}`);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => { document.getElementById("cnt").textContent = "Скопійовано: " + lines.length; });
+}
+document.querySelectorAll("#bar button[data-f]").forEach(btn => btn.onclick = () => {
+  const f = btn.dataset.f;
+  document.querySelectorAll("#bar button[data-f]").forEach(x => x.classList.toggle("on", x === btn));
+  document.querySelectorAll("[data-g]").forEach(el => { if (el.classList.contains("pk")) return;
+    el.style.display = (f === "all" || el.dataset.g === f) ? "" : "none"; });
+  document.querySelectorAll("[data-sec]").forEach(el => el.style.display = (f === "all" || el.dataset.sec === f) ? "" : "none");
+});
+</script>
+</body></html>

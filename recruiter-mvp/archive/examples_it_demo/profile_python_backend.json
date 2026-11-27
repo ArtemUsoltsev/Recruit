@@ -1,0 +1,80 @@
+{
+  "title": "Python Backend Developer (Middle+/Senior), fintech",
+  "summary": "Розробка REST API платіжного сервісу (FastAPI + legacy Django), PostgreSQL, інтеграції з банками, фонові задачі, участь у code review.",
+  "seniority": "Middle+/Senior",
+  "location": "Київ (гібрид) або віддалено в межах України",
+  "salary": "до $4 500 net",
+  "salary_max_usd": 4500,
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Комерційний досвід розробки на Python від 4 років",
+      "type": "must",
+      "weight": 20
+    },
+    {
+      "id": "R2",
+      "text": "Розробка REST API на Django/DRF або FastAPI",
+      "type": "must",
+      "weight": 20
+    },
+    {
+      "id": "R3",
+      "text": "PostgreSQL: проєктування схем, оптимізація запитів",
+      "type": "must",
+      "weight": 15
+    },
+    {
+      "id": "R4",
+      "text": "Англійська не нижче B1",
+      "type": "must",
+      "weight": 10
+    },
+    {
+      "id": "R5",
+      "text": "Фонові задачі та асинхронність (Celery, asyncio, черги)",
+      "type": "nice",
+      "weight": 8
+    },
+    {
+      "id": "R6",
+      "text": "Досвід з AWS або іншою хмарою",
+      "type": "nice",
+      "weight": 7
+    },
+    {
+      "id": "R7",
+      "text": "Docker, CI/CD",
+      "type": "nice",
+      "weight": 6
+    },
+    {
+      "id": "R8",
+      "text": "Досвід у fintech / платіжних інтеграціях",
+      "type": "nice",
+      "weight": 9
+    },
+    {
+      "id": "R9",
+      "text": "Менторство, code review",
+      "type": "nice",
+      "weight": 5
+    }
+  ],
+  "check_on_call": [
+    "Зарплатні очікування vs бюджет до $4 500",
+    "Готовність до гібриду в Києві або віддаленої роботи з України",
+    "Мотивація зміни роботи",
+    "Термін виходу"
+  ],
+  "search_keywords": [
+    "Python Developer",
+    "Python Backend",
+    "Backend Developer Python",
+    "Python розробник",
+    "Python разработчик",
+    "Django",
+    "FastAPI",
+    "Senior Python"
+  ]
+}

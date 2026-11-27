@@ -1,0 +1,127 @@
+[
+  {
+    "name": "Олена Коваль (тест)",
+    "title": "Senior Python Developer",
+    "location": "Київ",
+    "experience_years": 8,
+    "salary": "$4 200",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "Django",
+      "PostgreSQL",
+      "AWS",
+      "Docker",
+      "Celery"
+    ],
+    "source": "Djinni",
+    "url": "https://example.com/resume/olena-koval",
+    "resume_text": "Senior Python Developer, 8 років комерційного досвіду.\n\nДосвід:\n- 2022 – дотепер, PayFlow (fintech), Senior Python Developer. Розробка REST API на FastAPI для обробки платежів (~2 млн транзакцій/міс). Інтеграції з 5 банками-еквайєрами через ISO 8583 та REST. Оптимізувала критичні запити PostgreSQL: час звітів скоротився з 40 с до 2 с (індекси, партиціювання). Celery + RabbitMQ для фонових задач. Менторю двох middle-розробників, веду code review.\n- 2019 – 2022, RetailSoft, Python Developer. Django/DRF, PostgreSQL, міграція з монолітом на мікросервіси, Docker, GitLab CI.\n- 2018 – 2019, Upwork-фріланс, Python/Django сайти.\n\nНавички: Python, FastAPI, Django/DRF, PostgreSQL, Redis, Celery, RabbitMQ, AWS (ECS, RDS, S3, Lambda), Docker, GitLab CI, pytest.\nАнглійська: Upper-Intermediate (B2), щоденні дзвінки з партнерами з ЄС.\nОсвіта: КПІ, прикладна математика, 2018."
+  },
+  {
+    "name": "Андрій Мельник (тест)",
+    "title": "Python Developer",
+    "location": "Львів, віддалено",
+    "experience_years": 3.5,
+    "salary": "$3 000",
+    "skills": [
+      "Python",
+      "Flask",
+      "MySQL",
+      "Docker"
+    ],
+    "source": "Work.ua",
+    "url": "https://example.com/resume/andrii-melnyk",
+    "resume_text": "Python Developer.\n\nДосвід роботи:\n- 03.2023 – дотепер, ТОВ «ЛогістікСофт», Python-розробник. Розробка внутрішніх сервісів на Flask, REST API для мобільного застосунку водіїв, база MySQL. Писав скрипти парсингу накладних. Docker для локальної розробки.\n- 09.2022 – 02.2023, стажування в цій же компанії.\n\nНавички: Python, Flask, SQLAlchemy, MySQL, базово PostgreSQL, Docker, Git, Linux.\nАнглійська: Pre-Intermediate, читаю документацію.\nОсвіта: ЛНУ ім. Франка, комп'ютерні науки, 2022."
+  },
+  {
+    "name": "Ірина Шевчук (тест)",
+    "title": "Java Developer",
+    "location": "Дніпро",
+    "experience_years": 9,
+    "salary": "$4 800",
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "PostgreSQL",
+      "Kafka",
+      "AWS",
+      "Python"
+    ],
+    "source": "Robota.ua",
+    "url": "https://example.com/resume/iryna-shevchuk",
+    "resume_text": "Senior Java Developer, 9 років.\n\n- 2020 – дотепер, BankTech Solutions, Senior Java Developer. Мікросервіси на Spring Boot для процесингу карткових платежів, PostgreSQL (проєктування схем, тюнінг запитів), Kafka, AWS EKS. Тімлід групи з 4 розробників.\n- 2017 – 2020, EPAM, Java Developer. Проєкти для банків Європи.\n\nPython: пишу скрипти автоматизації та pet-проєкт на FastAPI (близько року, некомерційно). Хочу перейти в Python-розробку.\nАнглійська: B2.\nОсвіта: ДНУ, 2017."
+  },
+  {
+    "name": "Максим Бондар (тест)",
+    "title": "Senior Python Engineer",
+    "location": "Київ",
+    "experience_years": 5,
+    "salary": "$4 500",
+    "skills": [
+      "Python",
+      "Django",
+      "FastAPI",
+      "PostgreSQL",
+      "Kubernetes",
+      "AWS",
+      "GCP"
+    ],
+    "source": "LinkedIn",
+    "url": "https://example.com/resume/maksym-bondar",
+    "resume_text": "Senior Python Engineer, 5+ років досвіду, експерт у високонавантажених системах.\n\nДосвід:\n- 01.2025 – дотепер, CryptoPay, Senior Python Engineer. FastAPI, PostgreSQL, Kubernetes. Спроєктував архітектуру платіжного шлюзу.\n- 06.2024 – 03.2025, ShopNow, Python Developer. Django, REST API.\n- 09.2023 – 05.2024, AdTech Lab, Junior Python Developer. Скрипти та API.\n\nНавички: Python, Django, FastAPI, PostgreSQL, MongoDB, Redis, Kubernetes, Terraform, AWS, GCP, Azure, Kafka, ML, Go, Rust.\nАнглійська: Fluent.\nОсвіта: КНУ ім. Шевченка, 2023."
+  },
+  {
+    "name": "Тарас Ткаченко (тест)",
+    "title": "Data Engineer (Python)",
+    "location": "Віддалено, Україна",
+    "experience_years": 7,
+    "salary": "$4 000",
+    "skills": [
+      "Python",
+      "Airflow",
+      "PostgreSQL",
+      "AWS",
+      "Spark",
+      "Docker"
+    ],
+    "source": "DOU",
+    "url": "https://example.com/resume/taras-tkachenko",
+    "resume_text": "Data Engineer, 7 років досвіду з Python.\n\n- 2021 – дотепер, InsureData, Data Engineer. ETL-конвеєри на Python + Airflow, сховище на PostgreSQL та Redshift, оптимізація важких аналітичних запитів, AWS (S3, Glue, Redshift). Невеликий внутрішній API на FastAPI для видачі звітів.\n- 2019 – 2021, «ФінАналітика» (партнер банків), Python Developer. Скрипти звірки транзакцій з банками, Celery-задачі, PostgreSQL.\n\nНавички: Python, Pandas, Airflow, Spark, PostgreSQL, Redshift, FastAPI (базово), Docker, GitHub Actions, AWS.\nАнглійська: Intermediate (B1).\nОсвіта: ХНУРЕ, 2019."
+  },
+  {
+    "name": "Наталія Кравець (тест)",
+    "title": "Lead Python Developer",
+    "location": "Київ",
+    "experience_years": 11,
+    "salary": "$6 000",
+    "skills": [
+      "Python",
+      "Django",
+      "FastAPI",
+      "PostgreSQL",
+      "AWS",
+      "Kubernetes",
+      "Celery"
+    ],
+    "source": "LinkedIn",
+    "url": "https://example.com/resume/nataliia-kravets",
+    "resume_text": "Lead Python Developer, 11 років у backend-розробці.\n\n- 2021 – дотепер, GlobalPay (Нідерланди, віддалено), Lead Python Developer. Команда з 7 інженерів. FastAPI, PostgreSQL (шардинг, оптимізація), Celery, asyncio, AWS, Kubernetes. Інтеграції з PSP (Adyen, Stripe) та банками.\n- 2017 – 2021, Ciklum, Senior Python Developer. Django/DRF, PostgreSQL, Docker, Jenkins.\n- 2015 – 2017, стартап, Python Developer.\n\nАнглійська: C1. Виступала на PyCon UA.\nОчікування: від $6 000."
+  },
+  {
+    "name": "Дмитро Лисенко (тест)",
+    "title": "Junior Python Developer",
+    "location": "Одеса",
+    "experience_years": 2,
+    "salary": "$1 200",
+    "skills": [
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "source": "Work.ua",
+    "url": "https://example.com/resume/dmytro-lysenko",
+    "resume_text": "Junior Python Developer.\n\n- 2024 – дотепер, WebStudio, Junior Python Developer. Django, DRF, PostgreSQL, Docker. Розробка CRUD API для інтернет-магазинів.\n- 2023, курси Python Pro (Hillel).\n\nАнглійська: B1.\nОсвіта: ОНПУ, 2023."
+  }
+]

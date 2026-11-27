@@ -1,0 +1,8 @@
+[
+  {"source": "Work.ua", "query": "<запит>, <місто>", "found": 0, "visible": null, "viewed": 0, "selected": 0},
+  {"source": "Work.ua", "query": "усі запити Work.ua разом (унікальні)", "found": null, "visible": null, "viewed": 0, "selected": 0, "summary": true},
+  {"source": "Robota.ua", "query": "<slug>, <місто>", "found": 0, "visible": null, "viewed": 0, "selected": 0},
+  {"source": "Robota.ua", "query": "усі запити Robota.ua разом (унікальні)", "found": null, "visible": null, "viewed": 0, "selected": 0, "summary": true},
+  {"source": "LinkedIn", "query": "<пошук>", "found": 0, "visible": null, "viewed": 0, "selected": 0},
+  {"source": "LinkedIn", "query": "усі пошуки LinkedIn разом", "found": null, "visible": null, "viewed": 0, "selected": 0, "summary": true}
+]

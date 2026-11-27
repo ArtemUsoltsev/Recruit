@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лонгліст: {{ profile.title }}</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e4e7ec;--accent:#2f5597;
+--good:#1a7f4b;--goodbg:#e3f4ea;--mid:#9a6700;--midbg:#fff4d6;--bad:#b42318;--badbg:#fde8e7}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1c2027;--ink:#e6e8ec;--muted:#98a2b3;--line:#2c323c;
+--accent:#7aa2e3;--good:#5dd39e;--goodbg:#173326;--mid:#f0c35a;--midbg:#3a2f12;--bad:#ff8a80;--badbg:#3d1c1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 10px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.pct{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.cannot_assess{background:var(--line);color:var(--muted)}.s-na{background:var(--line);color:var(--muted)}
+.shortlist{background:var(--goodbg);color:var(--good)}.maybe{background:var(--midbg);color:var(--mid)}.reject{background:var(--badbg);color:var(--bad)}
+.hm{width:34px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;border-radius:4px}
+.s-hi{background:var(--goodbg);color:var(--good)}.s-md{background:var(--midbg);color:var(--mid)}.s-lo{background:var(--badbg);color:var(--bad)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.cand h3{margin:0;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.grid h4{margin:0 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+ul{margin:0;padding-left:18px}li{margin:2px 0}
+.warn li{color:var(--bad)}
+details summary{cursor:pointer;color:var(--accent);margin-top:10px}
+a{color:var(--accent)}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.req-m{font-weight:600}
+label.pick{font-size:13px;user-select:none;cursor:pointer}
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;display:flex;gap:10px;align-items:center}
+button{font:inherit;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body><div class="wrap">
+{% set cls = {'3':'s-hi','2':'s-md','1':'s-lo','0':'s-lo','nodata':'s-na'} %}
+{% set lbl = {'3':'3','2':'2','1':'1','0':'0','nodata':'—'} %}
+
+<h1>Лонгліст: {{ profile.title }}</h1>
+<div class="muted">Сформовано {{ generated }} · оцінено кандидатів: {{ total }} · у звіті: {{ cands|length }}</div>
+
+<div class="box" style="margin-top:16px">
+  <div><b>Рівень:</b> {{ profile.seniority }} · <b>Локація/формат:</b> {{ profile.location }} · <b>Бюджет:</b> {{ profile.salary }}</div>
+  <p style="margin:8px 0">{{ profile.summary }}</p>
+  <table>
+    <tr><th>ID</th><th>Вимога</th><th>Тип</th><th>Вага</th></tr>
+    {% for r in profile.requirements %}
+    <tr><td>{{ r.id }}</td><td class="{{ 'req-m' if r.type=='must' }}">{{ r.text }}</td>
+        <td>{{ 'обовʼязково' if r.type=='must' else 'бажано' }}</td><td>{{ r.weight }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="small muted" style="margin:8px 0 0">Кожна вимога оцінюється 0–3 з цитатою з резюме (3 — повністю, 2 — переважно, 1 — частково, 0 — ні, «—» — у резюме немає даних).
+  % відповідності = Σ(бал ÷ 3 × вага) по оцінених вимогах ÷ сума їхніх ваг; «—» не рахується як нуль, а йде в питання до дзвінка.
+  Кандидати з невиконаною обовʼязковою вимогою стоять нижче решти. Перерви в карʼєрі, вік, ВНЗ тощо на оцінку не впливають.
+  Оцінки ШІ — первинний скринінг, рішення за рекрутером.</p>
+</div>
+
+<div id="bar"><span id="cnt" class="small muted">Відібрано: 0</span>
+<button onclick="copyPicked()">Скопіювати відібраних</button></div>
+
+<h2>Рейтинг</h2>
+<div class="box scroll">
+<table>
+<tr><th>#</th><th>Кандидат</th><th>%</th><th title="Яка частка ваги вимог оцінена (решта — немає даних)">Дані</th><th>Рекомендація</th>
+{% for r in profile.requirements %}<th class="hm" title="{{ r.text }}">{{ r.id }}</th>{% endfor %}</tr>
+{% for c in cands %}
+<tr><td>{{ loop.index }}</td>
+<td><a href="#c{{ loop.index }}">{{ c.name }}</a><div class="small muted">{{ c.title }}{% if c.over_budget %} · <span style="color:var(--bad)">понад бюджет ({{ c.salary }})</span>{% endif %}</div></td>
+<td class="pct">{{ '%.0f'|format(c.match_pct) }}%<div class="bar"><i style="width:{{ c.match_pct }}%"></i></div></td>
+<td class="small">{{ c.ev.coverage_pct }}%</td>
+<td><span class="pill {{ c.ev.recommendation }}">{{ {'shortlist':'Дзвонити','maybe':'Уточнити','reject':'Не підходить','cannot_assess':'Мало даних'}[c.ev.recommendation] }}</span></td>
+{% for r in profile.requirements %}{% set s = c.req_scores.get(r.id, {}).get('score', 'nodata')|string %}
+<td class="hm {{ cls[s] }}">{{ lbl[s] }}</td>{% endfor %}
+</tr>
+{% endfor %}
+</table>
+</div>
+
+<h2>Кандидати</h2>
+{% for c in cands %}{% set ev = c.ev %}
+<div class="box cand" id="c{{ loop.index }}">
+  <div class="head">
+    <div>
+      <h3>{{ loop.index }}. {{ c.name }} <span class="pct">— {{ '%.0f'|format(c.match_pct) }}%</span></h3>
+      <div class="muted small">{{ c.title }}{% if c.location %} · {{ c.location }}{% endif %}{% if c.experience_years %} · досвід {{ '%g'|format(c.experience_years) }} р.{% endif %}{% if c.salary %} · {% if c.over_budget %}<span style="color:var(--bad)">очікування {{ c.salary }} — понад бюджет</span>{% else %}очікування {{ c.salary }}{% endif %}{% endif %}{% if c.source %} · {{ c.source }}{% endif %}</div>
+      {% if c.url %}<div class="small"><a href="{{ c.url }}" target="_blank" rel="noopener">Відкрити резюме ↗</a></div>{% endif %}
+    </div>
+    <div style="text-align:right">
+      <span class="pill {{ ev.recommendation }}">{{ {'shortlist':'Дзвонити','maybe':'Уточнити','reject':'Не підходить','cannot_assess':'Мало даних'}[ev.recommendation] }}</span>
+      <div class="small muted">оцінено {{ ev.coverage_pct }}% вимог за вагою</div>
+      <div class="small muted">впевненість: {{ {'high':'висока','medium':'середня','low':'низька'}[ev.confidence] }}</div>
+      <label class="pick"><input type="checkbox" class="pk" data-id="{{ c.id }}" data-name="{{ c.name }}" data-url="{{ c.url or '' }}" data-pct="{{ '%.0f'|format(c.match_pct) }}"> відібрати</label>
+    </div>
+  </div>
+  <p style="margin:10px 0 0">{{ ev.summary }}</p>
+  {% if ev.unknown_must %}<p class="small" style="color:var(--mid);margin:6px 0 0"><b>Обовʼязкові вимоги без даних (уточнити):</b> {{ ev.unknown_must|join('; ') }}</p>{% endif %}
+  {% if ev.failed_must %}<p class="small" style="color:var(--bad);margin:6px 0 0"><b>Не закрито обовʼязкові вимоги:</b> {{ ev.failed_must|join('; ') }}</p>{% endif %}
+  <div class="grid">
+    <div><h4>Сильні сторони</h4><ul>{% for s in ev.strengths %}<li>{{ s }}</li>{% endfor %}</ul></div>
+    <div><h4>Слабкі сторони</h4><ul>{% for s in ev.weaknesses %}<li>{{ s }}</li>{% endfor %}</ul></div>
+    <div><h4>Суперечності та ризики</h4>{% if ev.contradictions %}<ul class="warn">{% for s in ev.contradictions %}<li>{{ s }}</li>{% endfor %}</ul>{% else %}<span class="muted small">Не виявлено</span>{% endif %}</div>
+  </div>
+  <div style="margin-top:12px"><h4 class="muted small" style="margin:0 0 4px;text-transform:uppercase">Питання для першого дзвінка</h4>
+    <ol style="margin:0;padding-left:20px">{% for q in ev.call_questions %}<li>{{ q }}</li>{% endfor %}</ol></div>
+  <details><summary>Оцінка за вимогами</summary>
+    <table style="margin-top:6px">
+    {% for r in profile.requirements %}{% set x = c.req_scores.get(r.id, {}) %}{% set s = x.get('score', 'nodata')|string %}
+    <tr><td class="hm {{ cls[s] }}">{{ lbl[s] }}</td>
+        <td><span class="{{ 'req-m' if r.type=='must' }}">{{ r.id }}. {{ r.text }}</span><div class="small muted">{{ x.get('evidence','') }}</div></td></tr>
+    {% endfor %}
+    </table>
+  </details>
+</div>
+{% endfor %}
+
+<p class="small muted">Звіт згенеровано автоматично (модель: {{ cands[0].model }}). Контакти кандидатів відкривайте лише для відібраних.</p>
+</div>
+<script>
+const KEY = "picked:" + document.title;
+let picked = {};
+try { picked = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const boxes = document.querySelectorAll(".pk");
+function upd(){ document.getElementById("cnt").textContent = "Відібрано: " + Object.keys(picked).length;
+  try { localStorage.setItem(KEY, JSON.stringify(picked)); } catch (e) {} }
+boxes.forEach(b => { b.checked = !!picked[b.dataset.id];
+  b.onchange = () => { if (b.checked) picked[b.dataset.id] = 1; else delete picked[b.dataset.id]; upd(); }; });
+upd();
+function copyPicked(){
+  const lines = [...boxes].filter(b => b.checked).map(b => `${b.dataset.name} — ${b.dataset.pct}% — ${b.dataset.url}`);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => { document.getElementById("cnt").textContent = "Скопійовано: " + lines.length; });
+}
+</script>
+</body></html>

@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лонгліст: {{ profile.title }}</title>
+<style>
+:root{color-scheme:light dark;
+--fs-2xs:11px;--fs-xs:12px;--fs-sm:13px;--fs-md:15px;--fs-lg:18px;--fs-xl:24px;
+--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--r-sm:4px;--r-md:8px;--r-lg:12px;--r-pill:99px;
+--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#5d6679;--line:#e4e7ec;--ctl:#848da0;--accent:#2f5597;--accentbg:#eef3fb;
+--good:#146c3f;--goodbg:#e3f4ea;--mid:#855800;--midbg:#fff4d6;--warn:#a33f06;--warnbg:#fdebd3;--bad:#b42318;--badbg:#fde8e7;--nabg:#eceef2}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1c2027;--ink:#e6e8ec;--muted:#98a2b3;--line:#2c323c;--ctl:#6b7487;
+--accent:#7aa2e3;--accentbg:#1f2a3d;--good:#5dd39e;--goodbg:#173326;--mid:#f0c35a;--midbg:#3a2f12;--warn:#f5a35c;--warnbg:#3a2614;
+--bad:#ff8a80;--badbg:#3d1c1a;--nabg:#2c323c}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--barh,60px) + var(--headh,0px) + 8px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:var(--fs-xl);line-height:1.25;margin:0 0 4px}h2{font-size:var(--fs-lg);margin:0}
+.muted{color:var(--muted)}.small{font-size:var(--fs-sm)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:12px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
+button,input,select{font:inherit;font-size:var(--fs-sm);color:var(--ink)}
+button{padding:5px 10px;min-height:32px;border-radius:var(--r-md);border:1px solid var(--ctl);background:var(--card);cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--accent);background:var(--accentbg);color:var(--accent);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+ul{margin:0;padding-left:18px}li{margin:2px 0}
+details>summary{cursor:pointer;color:var(--accent)}
+.m-0{margin:0}.mt-1{margin-top:var(--sp-1)}.mt-2{margin-top:var(--sp-2)}.mt-3{margin-top:var(--sp-3)}.mt-4{margin-top:var(--sp-4)}
+.mb-2{margin-bottom:var(--sp-2)}.tc{text-align:center}
+.skip{position:absolute;left:-9999px;top:8px;z-index:10;background:var(--card);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-md)}
+.skip:focus{left:16px}
+.ctl{min-height:32px;border:1px solid var(--ctl);border-radius:var(--r-md);background:var(--card);padding:4px 6px}
+.chk{display:inline-flex;gap:var(--sp-1);align-items:center;cursor:pointer}
+
+/* Верх: вердикт, групи-фільтри, воронка */
+.verdict{font-size:var(--fs-lg);margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.tile{display:block;text-align:left;padding:10px 12px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);min-height:0}
+.tile b{font-size:var(--fs-xl);line-height:1.1;font-variant-numeric:tabular-nums;margin-right:6px}
+.tile .h{display:block;font-size:var(--fs-xs);color:var(--muted);margin-top:2px;font-weight:400}
+.tile[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.funnel{margin-top:12px}
+.funnel table{margin-top:8px}
+
+/* Групи: колір = одна шкала для всього звіту */
+.pill{display:inline-block;padding:1px 8px;border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:600;white-space:nowrap}
+.g-confirmed{--gc:var(--good);--gb:var(--goodbg)}.g-verify{--gc:var(--mid);--gb:var(--midbg)}
+.g-weak{--gc:var(--warn);--gb:var(--warnbg)}.g-failed{--gc:var(--bad);--gb:var(--badbg)}.g-excluded{--gc:var(--muted);--gb:var(--nabg)}
+.pill{background:var(--gb);color:var(--gc)}
+
+/* Липка панель */
+#bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line);
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+#q{padding:5px 8px;min-height:32px;border:1px solid var(--ctl);border-radius:var(--r-md);background:var(--card);width:150px}
+#copyBtn{margin-left:auto}
+#copybox{display:none;margin:0 0 12px}#copybox.on{display:block}
+#copybox textarea{width:100%;height:140px;font:12px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--ctl);border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+
+/* Легенда */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:var(--fs-xs);color:var(--muted);margin:0 0 8px}
+.legend #expandAll{margin-left:auto}
+.legend .hm{display:inline-block;width:22px;min-width:0;height:auto;padding:0;margin-right:3px}
+
+/* Таблиця */
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-size:var(--fs-xs);color:var(--muted);font-weight:600;background:var(--card)}
+#rank thead th{position:sticky;top:var(--barh,0px);z-index:2;box-shadow:0 1px 0 var(--line)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+#rank thead th.hm{width:58px;text-align:center;font-weight:600;line-height:1.2;vertical-align:bottom}
+#rank thead th.must{color:var(--ink)}
+#rank thead th.must::after{content:"обовʼязк.";display:block;font-weight:400;font-size:var(--fs-2xs);color:var(--muted)}
+#rank thead th.must.alt::after{content:"одне з";}
+td.hm{text-align:center;font-size:var(--fs-sm);font-variant-numeric:tabular-nums;width:58px}
+.hm{border-radius:var(--r-sm)}
+.s-hi{background:var(--goodbg);color:var(--good)}.s-md{background:var(--midbg);color:var(--mid)}.s-lo{background:var(--badbg);color:var(--bad)}
+.s-na{background:var(--nabg);color:var(--muted)}
+tr.grp th{background:var(--bg);font-size:var(--fs-md);color:var(--ink);padding:14px 10px 8px;border-left:4px solid var(--gc)}
+tr.grp th .small{font-weight:400;color:var(--muted);margin-left:6px}
+tr.cand{cursor:pointer}
+tr.cand:hover td{background:color-mix(in srgb,var(--accentbg) 50%,transparent)}
+tr.cand td:first-child{border-left:4px solid var(--gc)}
+tr.cand.open td{border-bottom-color:transparent;background:var(--accentbg)}
+.pick{width:32px;text-align:center;padding-left:6px;padding-right:0}
+.pick input{width:20px;height:20px;margin:2px 0 0;cursor:pointer;accent-color:var(--accent)}
+.idx{color:var(--muted);font-size:var(--fs-sm);width:28px}
+.who{min-width:260px}
+.over{color:var(--bad)}
+.who .nm{font-weight:600;color:var(--ink);text-decoration:none}
+.who .meta{font-size:var(--fs-sm);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+tr.cand.open .sum{display:none}
+.who .sum{font-size:var(--fs-sm);margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.links{white-space:nowrap;font-size:var(--fs-sm)}
+.links a{display:inline-block;margin-right:8px}
+.tag{display:inline-block;font-size:var(--fs-xs);font-weight:600;padding:0 6px;border-radius:var(--r-sm);margin:2px 4px 0 0;white-space:nowrap}
+.t-bad{background:var(--badbg);color:var(--bad)}.t-warn{background:var(--warnbg);color:var(--warn)}
+.t-mid{background:var(--midbg);color:var(--mid)}.t-na{background:var(--nabg);color:var(--muted)}.t-ai{background:var(--accentbg);color:var(--accent)}
+.pct{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:var(--fs-md)}
+.cov{font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
+.tog{min-height:28px;padding:2px 8px;font-size:var(--fs-xs);white-space:nowrap}
+tr.det>td{background:var(--card);padding:4px 16px 18px 52px;border-bottom:2px solid var(--line)}
+.flags{margin:6px 0 0;padding:0;list-style:none}
+.t-info{background:var(--accentbg);color:var(--accent)}
+.extra{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--accent);background:var(--card)}
+.extra h3{margin:0 0 4px}.extra ul{margin:0;padding-left:18px}.extra li{margin:3px 0;font-size:var(--fs-md)}
+.extra li.f-warn b{color:var(--warn)}
+.conf{font-weight:600}.conf-hi{color:var(--good)}.conf-mid{color:var(--warn)}
+.flags li{margin:3px 0;font-size:var(--fs-md)}
+.flags b{font-weight:600}
+.f-bad b{color:var(--bad)}.f-warn b{color:var(--warn)}.f-mid b{color:var(--mid)}.f-muted b{color:var(--muted)}.f-ai b{color:var(--accent)}
+.det h3{margin:0 0 4px;font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+.dmeta{font-size:var(--fs-sm);color:var(--muted);margin-top:var(--sp-3)}
+.dhead{display:flex;align-items:flex-end;gap:var(--sp-2);border-bottom:1px solid var(--line);margin:var(--sp-2) 0 var(--sp-3)}
+.dtabs{display:flex;gap:var(--sp-1);margin-bottom:-1px}
+.dtabs [role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:36px;padding:6px 12px;
+  color:var(--muted);font-weight:600;font-size:var(--fs-sm)}
+.dtabs [role=tab][aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.dtabs [role=tab]:hover{color:var(--ink)}
+.dtabs .plink{margin-left:auto;font-size:var(--fs-sm);padding:0 var(--sp-1) var(--sp-2)}
+.ov{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:var(--sp-4);align-items:start}
+.lead{font-size:var(--fs-md);margin:0}
+.calls{background:var(--accentbg);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4)}
+.calls h3{color:var(--accent)!important}
+.calls ol{margin:0;padding-left:20px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-3);margin-top:var(--sp-3)}
+.evid{margin-top:12px}
+.evid td{border-bottom:1px solid var(--line)}
+.evid td.hm{width:34px;font-size:var(--fs-xs)}
+.req-m{font-weight:600}
+.back{font-size:var(--fs-sm);margin-top:10px;display:inline-block}
+.empty td{text-align:center;color:var(--muted);padding:24px}
+.method{font-size:var(--fs-sm);color:var(--muted)}
+.rtext{max-width:820px;margin:0 0 var(--sp-1);font-size:var(--fs-md);line-height:1.5;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:18px 22px}
+.rtext p{margin:0 0 4px}.rtext .gap{height:6px}
+.rtext ul{margin:2px 0 8px;padding-left:20px}.rtext li{margin:2px 0}
+.rhead{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px}
+.rtitle{font-size:var(--fs-lg);font-weight:700;line-height:1.3}
+.rmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rchip{font-size:var(--fs-xs);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-pill);padding:1px 9px}
+.rchip span{color:var(--muted)}
+.rnote{font-size:var(--fs-xs);color:var(--muted);margin-top:6px}
+.rsec{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:18px 0 8px;
+  padding-bottom:3px;border-bottom:1px solid var(--line)}
+.rrole{font-weight:700;font-size:var(--fs-md);margin-top:12px}
+.rorg{color:var(--muted);font-size:var(--fs-sm)}
+.rdate{display:inline-block;font-size:var(--fs-xs);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accentbg);
+  border-radius:var(--r-sm);padding:0 6px;margin:3px 0 6px}
+.rkv span,.rlabel{font-weight:600}
+.rlabel{margin-top:6px}
+.rlang b{font-weight:600}
+.rchips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.rchips span{font-size:var(--fs-xs);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:1px 7px}
+.rskills{font-size:var(--fs-xs);color:var(--muted)}
+mark{background:var(--midbg);color:inherit;padding:0 1px}
+
+/* Фото (лише для показу) */
+.whoin{display:flex;gap:10px;align-items:flex-start}.whot{min-width:0}
+.ph{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:var(--nabg);display:inline-flex;align-items:center;
+  justify-content:center;color:var(--muted);font-weight:600;font-size:var(--fs-md)}
+.phbig{width:112px;height:112px;border-radius:var(--r-md);object-fit:cover;float:left;margin:0 14px 6px 0}
+body.ph-none .ph,body.ph-none .phbig{display:none}
+body.ph-picked tr.cand:not(.pk-on) .ph{visibility:hidden}
+body.ph-picked tr.det:not(.pk-on) .phbig{display:none}
+
+/* Налаштування вимог (перерахунок рейтингу в браузері) */
+#tune table{margin-top:8px}
+#tune td,#tune th{vertical-align:middle}
+#tune select{min-height:30px}
+#tune .w{font-variant-numeric:tabular-nums;white-space:nowrap}
+#tune tr.chg td{background:var(--midbg)}
+#tune tr.off td:not(.c){opacity:.5}
+.tunebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#tuneNote{display:none;margin:0 0 12px;padding:8px 12px;border-radius:var(--r-md);background:var(--midbg);color:var(--ink);font-size:var(--fs-sm)}
+#tuneNote.on{display:block}
+#tuneNote button{margin-left:8px;min-height:26px;padding:1px 8px}
+#rank .off{opacity:.35}
+#rank thead th.nice::after{content:"бажано";display:block;font-weight:400;font-size:var(--fs-2xs);color:var(--muted)}
+#rank thead th.off::after{content:"не врах.";display:block;font-weight:400;font-size:var(--fs-2xs);color:var(--muted)}
+
+@media (max-width:760px){
+  html{scroll-padding-top:8px}
+  #bar{position:static}
+  #bar [data-f],#bar .sep{display:none}
+  #rank thead th{position:static}
+  .tablewrap{overflow-x:auto}
+  .who .sum{-webkit-line-clamp:2}
+  #rank .hm,#rank .links,#rank .togc,#rank th.covh{display:none}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile .h{display:none}
+  .ov{grid-template-columns:1fr}
+  .dhead{flex-wrap:wrap}.dtabs{width:100%}.dtabs [role=tab]{padding:6px 8px}.dtabs [role=tab] .muted{display:none}
+  .dhead .plink{margin-left:0;padding:var(--sp-1) 0 var(--sp-2);order:-1}
+  .rtext{padding:12px}
+  .who{min-width:0}
+  #q{width:100%}
+  #cnt{margin-left:0}
+  tr.det>td{padding:4px 12px 16px}
+  .legend>span{display:none}
+}
+@media print{
+  #bar,.tog,.pick,#copybox,.back,#loadFile,#tune,#tuneNote button{display:none!important}
+  body{background:#fff}
+  tr.det[hidden]{display:none}
+  .dhead{display:none}
+  tr.det [data-panel=o],tr.det [data-panel=e]{display:block!important;margin-top:var(--sp-3)}
+  tr.det [data-panel=r]{display:none!important}
+}
+</style>
+</head>
+<body><a class="skip" href="#rank">Перейти до рейтингу</a><main>
+{% set cls = {'3':'s-hi','2':'s-md','1':'s-lo','0':'s-lo','nodata':'s-na'} %}
+{% set lbl = {'3':'3','2':'2','1':'1','0':'0','nodata':'—'} %}
+{% set gcls = {'pass':'s-hi','unknown':'s-na','fail':'s-lo'} %}
+{% set ai_cls = {'up':'t-ai','down':'t-ai','nodata':'t-ai'} %}
+{% macro rng(ev) -%}
+{%- if ev.pct_low|round(0) == ev.pct_high|round(0) -%}{{ '%.0f'|format(ev.pct_low) }}%{%- else -%}{{ '%.0f'|format(ev.pct_low) }}–{{ '%.0f'|format(ev.pct_high) }}%{%- endif -%}
+{%- endmacro %}
+{% macro short_list(ids_texts) -%}{{ ids_texts|join('; ') }}{%- endmacro %}
+
+<h1>Лонгліст: {{ profile.title }}</h1>
+<div class="muted small">Сформовано {{ generated }} · оцінено кандидатів: {{ total }}{% if cands|length != total %} · у звіті: {{ cands|length }}{% endif %}</div>
+
+<section class="box mt-4" aria-label="Підсумок">
+  <div id="verdict">{% if counts.confirmed %}
+  <p class="verdict"><b>Дзвонити: {{ counts.confirmed }}.</b>{% if counts.verify %} Ще {{ counts.verify }} — уточнити обовʼязкове на першому дзвінку.{% endif %}</p>
+  {% elif counts.verify %}
+  <p class="verdict"><b>Шортлиста поки немає:</b> жоден кандидат не підтвердив резюме все обовʼязкове. {{ counts.verify }} — уточнити на першому дзвінку.</p>
+  {% else %}
+  <p class="verdict"><b>Шортлиста немає:</b> жоден кандидат не виконує обовʼязкові вимоги. Варто переглянути профіль або джерела пошуку.</p>
+  {% endif %}</div>
+  <div class="tiles" role="group" aria-label="Фільтр за групою">
+  {% for g in groups %}
+    <button type="button" class="tile g-{{ g }}" data-f="{{ g }}" aria-pressed="false" title="Показати лише цю групу"{{ ' hidden' if not counts[g] }}>
+      <b data-n>{{ counts[g] }}</b><span class="pill">{{ group_ua[g] }}</span><span class="h">{{ group_hint[g] }}</span></button>
+  {% endfor %}
+  </div>
+  {% if funnel %}
+  <details class="funnel small">
+    <summary>Звідки кандидати:
+      {% for s in funnel %}{{ s.source }} {% if s.viewed is not none and not (s.viewed == 0 and s.viewed_partial) %}{{ '≥' if s.viewed_partial }}{{ s.viewed }}{% elif s.found is not none %}{{ '≥' if s.found_partial }}{{ s.found }}{% else %}?{% endif %} → {{ s.evaluated }}{{ ' · ' if not loop.last }}{% endfor %}</summary>
+    <table>
+      <thead><tr><th scope="col">Джерело</th><th scope="col" class="num">Знайдено</th><th scope="col" class="num">Видно без акаунта</th><th scope="col" class="num">Переглянуто</th><th scope="col" class="num">Відібрано</th><th scope="col" class="num">Оцінено</th></tr></thead>
+      <tbody>
+      {% for s in funnel %}
+      <tr><td>{{ s.source }}{% if s.queries %}<details><summary class="small">запити ({{ s.queries|length }})</summary><ul class="small">{% for q in s.queries %}<li>{{ q.query }} — {{ q.found if q.found is not none else '—' }}</li>{% endfor %}</ul></details>{% endif %}</td>
+        {% for k in ['found', 'visible', 'viewed', 'selected'] %}<td class="num">{% if s[k] is none or (s[k] == 0 and s[k ~ '_partial']) %}—{% else %}{{ '≥' if s[k ~ '_partial'] }}{{ s[k] }}{% endif %}</td>{% endfor %}
+        <td class="num">{{ s.evaluated }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted m-0 mt-2">«Переглянуто» — скільки резюме відкрито на порталі; «≥» — частина запитів без точної цифри.</p>
+  </details>
+  {% endif %}
+</section>
+
+<details class="box">
+  <summary><b>Вакансія і як рахується оцінка</b></summary>
+  <div class="mt-3"><b>Рівень:</b> {{ profile.seniority }} · <b>Локація/формат:</b> {{ profile.location }} · <b>Бюджет:</b> {{ profile.salary }}</div>
+  <p class="mt-2 mb-2">{{ profile.summary }}</p>
+  {% if profile.gates %}
+  <table><thead><tr><th scope="col">ID</th><th scope="col">Жорстка умова (так/ні)</th><th scope="col">Залежить від</th></tr></thead><tbody>
+    {% for g in profile.gates %}<tr><td>{{ g.id }}</td><td class="req-m">{{ g.label }} — {{ g.text }}</td><td>{{ g.requires|join(', ') }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% endif %}
+  <table class="mt-2">
+    <thead><tr><th scope="col">ID</th><th scope="col">Вимога</th><th scope="col">Тип</th><th scope="col" class="num">Вага</th></tr></thead><tbody>
+    {% for r in profile.requirements %}
+    <tr><td>{{ r.id }}</td><td><span class="{{ 'req-m' if r.type=='must' }}">{{ r.label }}</span> — {{ r.text }}</td>
+        <td>{{ 'обовʼязково' if r.type=='must' else 'бажано' }}{% if r.type=='must' and r.any_of and any_of[r.any_of] %}<span class="small muted">, одне з: {{ any_of[r.any_of]|join(' або ') }}</span>{% endif %}</td><td class="num">{{ r.weight }}</td></tr>
+    {% endfor %}
+  </tbody></table>
+  {% if profile.exclude_employers %}<p class="small m-0 mt-2"><b>Не пропонуємо поточних співробітників:</b> {{ profile.exclude_employers|join(', ') }}</p>{% endif %}
+  <div class="method mt-2">
+  <p class="m-0 mb-2">Кожну вимогу ШІ оцінює від 0 до 3 і підкріплює цитатою з резюме: 3 — повністю, 2 — переважно, 1 — частково, 0 — ні, «—» — у резюме про це нічого немає.</p>
+  <p class="m-0 mb-2"><b>Група визначається обовʼязковими вимогами:</b> усе підтверджено — «Дзвонити»; частини немає в резюме — «Уточнити дзвінком»; щось виконано лише частково — «Резерв»; щось не виконано — «Не підходить». Загальна порада ШІ групу не змінює. Якщо вона розходиться з групою, біля кандидата зʼявляється позначка «ШІ: сильніший» чи «ШІ: слабший». Усередині групи спершу йдуть ті, кого ШІ радить вище, далі — за нижньою межею збігу.</p>
+  <p class="m-0 mb-2"><b>Збіг показано діапазоном.</b> Нижня межа — якщо всього, чого немає в резюме, у кандидата немає, верхня — якщо все це є. Широкий діапазон означає, що резюме бідне.</p>
+  <p class="m-0">Жорсткі умови ваги не мають: невиконана умова відразу дає «Не підходить». Якщо бал не підкріплено дослівною цитатою з резюме, біля нього стоїть позначка «без цитати» або «цитати немає в резюме». Перерви в карʼєрі, вік, ВНЗ, фото тощо на оцінку не впливають (фото ШІ не бачить, воно у звіті лише для впізнавання); дату народження й вік прибрано з тексту резюме до оцінки. Оцінки ШІ — первинний скринінг, рішення за рекрутером.</p>
+  </div>
+</details>
+
+<details class="box" id="tune">
+  <summary><b>Налаштувати вимоги і перерахувати рейтинг</b> <span class="small muted" id="tuneSum"></span></summary>
+  <p class="small muted m-0 mt-2">Змініть обовʼязковість або пріоритет вимоги, і групи, збіг та порядок кандидатів перерахуються одразу. Бали кандидатів не змінюються, бо ШІ оцінив кожну вимогу окремо. Тут змінюється лише те, як ці бали враховуються. Excel показує початкові налаштування.</p>
+  <table>
+    <thead><tr><th scope="col">Вимога</th><th scope="col">Обовʼязковість</th><th scope="col">Пріоритет</th><th scope="col" class="num">Вага зараз</th></tr></thead>
+    <tbody>
+    {% for g in profile.gates %}
+    <tr data-gid="{{ g.id }}"><td><span class="req-m">{{ g.label }}</span> <span class="small muted">({{ g.id }}, жорстка умова так/ні)</span></td>
+      <td class="c"><select class="ctl" data-gate="{{ g.id }}" aria-label="{{ g.label }}: враховувати"><option value="on">жорстка умова</option><option value="off">не враховувати</option></select></td>
+      <td class="muted small">без ваги</td><td class="w muted">—</td></tr>
+    {% endfor %}
+    {% for r in profile.requirements %}
+    <tr data-rid="{{ r.id }}"><td><span class="req-m">{{ r.label }}</span> <span class="small muted">({{ r.id }}) {{ r.text }}</span>{% if r.type == 'must' and r.any_of and any_of[r.any_of] %}<div class="small muted" data-alt>одне з: {{ any_of[r.any_of]|join(' або ') }} (досить однієї, поки обидві обовʼязкові)</div>{% endif %}</td>
+      <td class="c"><select class="ctl" data-type="{{ r.id }}" aria-label="{{ r.label }}: обовʼязковість">
+        <option value="must"{{ ' selected' if r.type == 'must' }}>обовʼязково</option><option value="nice"{{ ' selected' if r.type != 'must' }}>бажано</option><option value="off">не враховувати</option></select></td>
+      {% set lv = tune.reqs[loop.index0].level %}<td class="c"><select class="ctl" data-level="{{ r.id }}" aria-label="{{ r.label }}: пріоритет">
+        {% for k in ['high', 'mid', 'low'] %}<option value="{{ k }}"{{ ' selected' if k == lv }}>{{ level_ua[k] }}</option>{% endfor %}</select></td>
+      <td class="w num" data-w="{{ r.id }}">{{ r.weight }}%</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="tunebar"><button type="button" id="tuneReset" disabled>Як було</button>
+    <span class="small muted">Пріоритет змінює вагу відносно початкової: з середнього на високий — у 1,5 раза більше, з низького на середній — удвічі, і навпаки. «Вага зараз» показує частку кожної вимоги в % збігу. Налаштування зберігаються в цьому браузері й у файлі відібраних.</span></div>
+</details>
+<p id="tuneNote" role="status"></p>
+
+<div id="bar" role="region" aria-label="Фільтри і відбір">
+  <label class="sr" for="q">Пошук за імʼям, посадою, містом або текстом резюме</label>
+  <input id="q" type="search" placeholder="Пошук: імʼя, посада, місто">
+  <label class="small chk"><input type="checkbox" id="qres"> і в тексті резюме</label>
+  <span class="sep" aria-hidden="true"></span>
+  <span role="group" aria-label="Група" style="display:contents">
+  <button type="button" data-f="all" aria-pressed="true">Усі ({{ cands|length }})</button>
+  {% for g in groups %}<button type="button" data-f="{{ g }}" aria-pressed="false"{{ ' hidden' if not counts[g] }}>{{ group_ua[g] }} (<span data-n>{{ counts[g] }}</span>)</button>{% endfor %}
+  </span>
+  {% if sources|length > 1 %}
+  <span class="sep" aria-hidden="true"></span>
+  <label class="sr" for="src">Джерело</label>
+  <select id="src" class="ctl">
+    <option value="">Усі джерела</option>{% for s in sources %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" id="onlyPicked" aria-pressed="false">★ Відібрані</button>
+  {% if has_photos %}<span class="sep" aria-hidden="true"></span>
+  <label class="sr" for="phmode">Фото кандидатів</label>
+  <select id="phmode" class="ctl" title="Фото лише для впізнавання кандидата: на оцінку не впливає, ШІ його не бачить">
+    <option value="all">Фото: усі</option><option value="picked">Фото: лише ★</option><option value="none">Без фото</option></select>{% endif %}
+  <span id="cnt" class="sr" aria-live="polite"></span>
+  <button type="button" id="copyBtn" title="Скопіювати список відібраних з питаннями для дзвінка">Скопіювати (0)</button>
+  <button type="button" id="saveBtn" title="Зберегти відібраних у файл — щоб не загубити їх і відкрити на іншому компʼютері">Зберегти у файл</button>
+  <button type="button" id="loadBtn" title="Відкрити раніше збережений файл відібраних">Відкрити файл</button>
+  <input type="file" id="loadFile" accept=".json,application/json" hidden>
+</div>
+<div id="copybox"><p class="small m-0 mb-2">Не вдалося скопіювати автоматично. Виділіть текст нижче і натисніть Ctrl+C.</p><textarea readonly aria-label="Список відібраних"></textarea></div>
+
+<div class="legend" aria-label="Як читати колонки вимог">
+  <span><span class="hm s-hi tc">3</span>повністю</span>
+  <span><span class="hm s-md tc">2</span>переважно</span>
+  <span><span class="hm s-lo tc">1</span>частково · <span class="hm s-lo tc">0</span>ні</span>
+  <span><span class="hm s-na tc">—</span>немає в резюме</span>
+  <span>Повна назва вимоги — при наведенні на колонку. Клік по рядку відкриває деталі.</span>
+  <button type="button" id="expandAll">Розгорнути всі</button>
+</div>
+
+<div class="tablewrap">
+<table id="rank">
+<caption class="sr">Рейтинг кандидатів, згрупований за рішенням</caption>
+<thead><tr>
+  <th scope="col" class="pick"><span class="sr">Відібрати</span><span aria-hidden="true">★</span></th>
+  <th scope="col" class="idx">#</th>
+  <th scope="col">Кандидат</th>
+  <th scope="col" class="num">Збіг</th>
+  {% for g in profile.gates %}<th scope="col" class="hm must" data-gid="{{ g.id }}" title="{{ g.id }}. {{ g.text }}">{{ g.label }}</th>{% endfor %}
+  {% for r in profile.requirements %}<th scope="col" data-rid="{{ r.id }}" class="hm{{ ' must' if r.type == 'must' else ' nice' }}{{ ' alt' if r.type == 'must' and r.any_of and any_of[r.any_of] }}" title="{{ r.id }}. {{ r.text }}{% if r.type == 'must' and r.any_of and any_of[r.any_of] %} (обовʼязково одне з: {{ any_of[r.any_of]|join(' або ') }}){% endif %}">{{ r.label }}</th>{% endfor %}
+  <th scope="col" class="links">Профіль</th>
+  <th scope="col" class="togc"><span class="sr">Деталі</span></th>
+</tr></thead>
+{% set ns = namespace(g=None) %}
+{% set ncols = 6 + (profile.gates|length) + (profile.requirements|length) %}
+{% for c in cands %}{% set ev = c.ev %}{% set g = ev.group %}
+{% if g != ns.g %}{% if ns.g is not none %}</tbody>{% endif %}{% set ns.g = g %}
+<tbody data-sec="{{ g }}">
+<tr class="grp g-{{ g }}"><th colspan="{{ ncols }}" scope="colgroup" data-ncols="{{ ncols }}">{{ group_ua[g] }} · {{ counts[g] }}<span class="small">{{ group_hint[g] }}</span></th></tr>
+{% endif %}
+<tr class="cand g-{{ g }}" id="c{{ loop.index }}" data-g="{{ g }}" data-src="{{ c.source or '—' }}" data-s="{{ c.search }}" data-id="{{ c.id }}">
+  <td class="pick"><input type="checkbox" class="pk" aria-label="Відібрати: {{ c.display_name }}{% if c.title %}, {{ c.title }}{% endif %}"
+    data-id="{{ c.id }}" data-name="{{ c.display_name }}" data-title="{{ c.title or '' }}" data-loc="{{ c.loc_short }}" data-sal="{{ c.salary or '' }}"
+    data-url="{{ c.url or '' }}" data-pct="{{ rng(ev) }}" data-g="{{ group_ua[g] }}" data-q="{{ ev.call_questions|join(' | ') }}"></td>
+  <td class="idx num">{{ loop.index }}</td>
+  <td class="who"><div class="whoin">
+    {% if has_photos %}{% if c.photo %}<img class="ph" src="{{ c.photo }}" alt="" loading="lazy">{% else %}<span class="ph" aria-hidden="true" title="Фото немає">{{ '·' if c.no_name else c.display_name[:1] }}</span>{% endif %}{% endif %}
+    <div class="whot">
+    <a class="nm" href="#c{{ loop.index }}" data-open>{{ c.display_name }}</a>
+    {% set parts = [] %}{% if c.title %}{% set _ = parts.append(c.title|e) %}{% endif %}{% if c.loc_short %}{% set _ = parts.append(c.loc_short|e) %}{% endif %}{% if c.experience_years %}{% set _ = parts.append('%g'|format(c.experience_years) ~ ' р.') %}{% endif %}{% if c.salary %}{% set _ = parts.append(('<span class="over">' ~ (c.salary|e) ~ '</span>') if c.over_budget else (c.salary|e)) %}{% endif %}
+    <div class="meta">{{ parts|join(' · ')|safe }}</div>
+    <div>{% if c.over_budget %}<span class="tag t-bad">понад бюджет</span>{% endif %}{% if ev.excluded %}<span class="tag t-na">працює в {{ ev.excluded_by|join(', ') }}</span>{% endif %}<span class="dyn">{% if ev.ai_flag %}<span class="tag {{ ai_cls[ev.ai_flag] }}" title="{{ ev.rec_conflict }}">{{ ai_flag_ua[ev.ai_flag] }}</span>{% endif %}{% if ev.low_coverage %}<span class="tag t-warn" title="Оцінено менше {{ coverage_min }}% вимог за вагою">бідне резюме</span>{% endif %}{% if ev.unproven_must %}<span class="tag t-warn" title="Бал за обовʼязкову вимогу не підкріплено дослівною цитатою з резюме: {{ c.lbl_unproven|join(', ') }}">перевірте докази</span>{% endif %}</span>{% if c.dups %}<span class="tag t-warn" data-dups="{{ c.dup_ids|join(' ') }}">можливий дубль №{{ c.dups|join(', №') }}</span>{% endif %}{% if c.extra %}<span class="tag {{ 't-warn' if c.extra.important else 't-info' }}" title="Є факти з додаткових джерел (LinkedIn-освіта, пости, публікації) — див. «Огляд»">дод. джерела</span>{% endif %}{% if c.resume_changed %}<span class="tag t-warn" title="Резюме імпортовано наново після оцінки — оцінка може не відповідати новому тексту">резюме оновлено</span>{% endif %}</div>
+    <div class="sum">{{ ev.summary }}</div>
+  </div></div></td>
+  <td><span class="pct">{{ rng(ev) }}</span><div class="cov" title="Яка частка вимог (за вагою) взагалі згадана в резюме">повнота {{ ev.coverage_pct }}%</div></td>
+  {% for gg in profile.gates %}{% set s = c.gate_status[gg.id].status %}<td class="hm {{ gcls[s] }}" data-gid="{{ gg.id }}"><span class="sr">{{ gg.label }}: </span>{{ gate_ua[s] }}</td>{% endfor %}
+  {% for r in profile.requirements %}{% set s = c.req_scores.get(r.id, {}).get('score', 'nodata')|string %}<td class="hm {{ cls[s] }}" data-rid="{{ r.id }}"><span class="sr">{{ r.label }}: </span>{{ lbl[s] }}</td>{% endfor %}
+  <td class="links">{% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.source or 'Профіль' }}<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>{% endif %}{% if c.resume_html %}<a href="#r{{ loop.index }}" data-tab="r" data-row="{{ loop.index }}">Резюме</a>{% endif %}</td>
+  <td class="togc"><button type="button" class="tog" aria-expanded="false" aria-controls="d{{ loop.index }}">Деталі</button></td>
+</tr>
+<tr class="det g-{{ g }}" id="d{{ loop.index }}" data-g="{{ g }}" hidden><td colspan="{{ ncols }}">
+  {% set n = loop.index %}
+  <div class="dhead"><div class="dtabs" role="tablist" aria-label="Деталі кандидата">
+    <button type="button" role="tab" id="to{{ n }}" aria-controls="o{{ n }}" aria-selected="true" data-tab="o" data-row="{{ n }}">Огляд і питання</button>
+    <button type="button" role="tab" id="te{{ n }}" aria-controls="e{{ n }}" aria-selected="false" tabindex="-1" data-tab="e" data-row="{{ n }}">Оцінка з цитатами</button>
+    {% if c.resume_html %}<button type="button" role="tab" id="tr{{ n }}" aria-controls="r{{ n }}" aria-selected="false" tabindex="-1" data-tab="r" data-row="{{ n }}">Повне резюме <span class="muted">· {{ c.resume_words }} слів</span></button>{% endif %}
+  </div>
+    {% if c.url %}<a class="plink" href="{{ c.url }}" target="_blank" rel="noopener">Профіль на {{ c.source or 'сайті' }}<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>{% endif %}
+  </div>
+  <div role="tabpanel" id="o{{ n }}" aria-labelledby="to{{ n }}" data-panel="o">
+    <div class="ov">
+      <div>
+        {% if c.photo %}<img class="phbig" data-photo-of="c{{ loop.index }}" alt="Фото: {{ c.display_name }}">{% endif %}
+        <p class="lead">{{ ev.summary }}</p>
+        <ul class="flags">
+        {% if ev.excluded %}<li class="f-muted"><b>Виключено:</b> зараз працює в {{ ev.excluded_by|join(', ') }} (список виключень вакансії).</li>{% endif %}
+        </ul><ul class="flags" data-dyn>
+        {% if ev.failed_must or ev.failed_gates %}<li class="f-bad"><b>Не виконано:</b> {{ c.lbl_failed|join('; ') }}</li>{% endif %}
+        {% if ev.weak_must %}<li class="f-warn"><b>Лише частково:</b> {{ c.lbl_weak|join('; ') }}</li>{% endif %}
+        {% if ev.unknown_must or ev.unknown_gates %}<li class="f-mid"><b>Спитати на дзвінку (у резюме немає):</b> {{ c.lbl_unknown|join('; ') }}</li>{% endif %}
+        {% if ev.rec_conflict %}<li class="f-ai"><b>Думка ШІ:</b> {{ ev.rec_conflict }}</li>{% endif %}
+        {% if ev.unproven_must %}<li class="f-warn"><b>Перевірте докази:</b> бал за «{{ c.lbl_unproven|join('», «') }}» не підкріплено дослівною цитатою з резюме — звірте з текстом резюме.</li>{% endif %}
+        {% if ev.low_coverage %}<li class="f-warn"><b>Бідне резюме:</b> оцінено менше {{ coverage_min }}% вимог за вагою, висновки ненадійні.</li>{% endif %}
+        </ul><ul class="flags">
+        {% if ev.mentions_excluded %}<li class="f-muted"><b>Згадка:</b> у резюме є {{ ev.mentions_excluded|join(', ') }} (не як поточне місце роботи) — колишній співробітник чи контрагент, уточніть.</li>{% endif %}
+        {% if ev.employer_unknown %}<li class="f-muted"><b>Перевірте вручну:</b> поточне місце роботи не звірене зі списком виключень (стара оцінка).</li>{% endif %}
+        {% if c.dups %}<li class="f-warn"><b>Можливий дубль:</b> схоже на ту саму людину, що й {% for d in c.dups %}<a href="#c{{ d }}" data-open data-pos>№{{ d }}</a>{{ ', ' if not loop.last }}{% endfor %} (схожий текст резюме на іншому порталі).</li>{% endif %}
+        {% set rv = ev.review|default([]) %}
+        {% if rv|selectattr('id', 'equalto', 'summary')|list %}<li class="f-ai"><b>Висновок ШІ оновлено вручну</b> після виправлення балів.</li>{% endif %}
+        {% for x in rv if x.old != x.new and x.id[:1] in ['R', 'G'] %}{% if loop.first %}<li class="f-ai"><b>Бал виправлено вручну:</b> {% endif %}{{ x.id }} {{ score_ua.get(x.old, x.old) }} → {{ score_ua.get(x.new, x.new) }}{% if x.why %} ({{ x.why }}){% endif %}{{ '; ' if not loop.last else '</li>' }}{% endfor %}
+        {% if c.resume_changed %}<li class="f-warn"><b>Резюме оновлено після оцінки:</b> бали стосуються попередньої версії тексту. Запустіть score (або export-tasks) — інструмент переоцінить таких кандидатів.</li>{% endif %}
+        </ul>
+        {% if c.extra %}<div class="extra"><h3>Додаткові джерела <span class="small muted">(перевірено {{ c.extra.checked }}; на бали й групу не впливає)</span></h3><ul>
+        {% for x in c.extra['items'] %}<li{% if x.important %} class="f-warn"{% endif %}><b>{{ x.kind }}{% if x.req %} ({{ x.req|join(', ') }}){% endif %}:</b> {{ x.text }} <span class="small muted">— {{ x.source }}{% if x.link %}, <a href="{{ x.link }}" target="_blank" rel="noopener noreferrer">джерело ↗</a>{% endif %} · <span class="conf conf-{{ 'hi' if x.confidence == 'точно' else 'mid' }}">{{ x.confidence }}</span></span></li>{% endfor %}
+        </ul></div>{% endif %}
+        <div class="sw">
+          <div><h3>Сильні сторони</h3><ul>{% for s in ev.strengths %}<li>{{ s }}</li>{% endfor %}</ul></div>
+          <div><h3>Слабкі сторони</h3><ul>{% for s in ev.weaknesses %}<li>{{ s }}</li>{% endfor %}</ul></div>
+          <div><h3>Суперечності та ризики</h3>{% if ev.contradictions %}<ul>{% for s in ev.contradictions %}<li>{{ s }}</li>{% endfor %}</ul>{% else %}<span class="muted small">Не виявлено</span>{% endif %}</div>
+        </div>
+      </div>
+      <div class="calls"><h3>Питання для першого дзвінка</h3><ol>{% for q in ev.call_questions %}<li>{{ q }}</li>{% endfor %}{% for q in (c.extra.call_questions if c.extra else []) %}<li>{{ q }} <span class="small muted">(з додаткових джерел)</span></li>{% endfor %}</ol></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="e{{ n }}" aria-labelledby="te{{ n }}" data-panel="e" hidden>
+    <table class="evid">
+    {% for gg in profile.gates %}{% set x = c.gate_status[gg.id] %}
+    <tr><td class="hm {{ gcls[x.status] }}">{{ gate_ua[x.status] }}</td>
+        <td><span class="req-m">{{ gg.label }}</span> <span class="small muted">({{ gg.id }}, жорстка умова)</span><div class="small muted">{{ x.evidence }}{% if x.note %} · <b>{{ x.note }}</b>{% endif %}{% if ev.evidence_issues[gg.id] %} <span class="tag t-warn">{{ evidence_ua[ev.evidence_issues[gg.id]] }}</span>{% endif %}</div></td></tr>
+    {% endfor %}
+    {% for r in profile.requirements %}{% set x = c.req_scores.get(r.id, {}) %}{% set s = x.get('score', 'nodata')|string %}
+    <tr><td class="hm {{ cls[s] }}">{{ lbl[s] }}</td>
+        <td><span class="{{ 'req-m' if r.type=='must' }}">{{ r.label }}</span> <span class="small muted">({{ r.id }}, <span data-rt="{{ r.id }}">{{ 'обовʼязково' if r.type=='must' else 'бажано' }}</span>)</span><div class="small muted">{{ x.get('evidence','') }}{% if ev.evidence_issues[r.id] %} <span class="tag t-warn">{{ evidence_ua[ev.evidence_issues[r.id]] }}</span>{% endif %}</div></td></tr>
+    {% endfor %}
+    </table>
+    <div class="dmeta">{% if c.location %}{{ c.location }} · {% endif %}{% if c.salary %}очікування {{ c.salary }}{% if c.over_budget %} (понад бюджет){% endif %} · {% endif %}впевненість ШІ: {{ {'high':'висока','medium':'середня','low':'низька'}.get(ev.confidence, ev.confidence) }}{% if ev.current_employers is defined and ev.current_employers is not none %} · поточне місце роботи: {{ ev.current_employers|join(', ') if ev.current_employers else 'не вказано / зараз не працює' }}{% endif %}{% if c.no_name %} · технічна назва: {{ c.name }}{% endif %}</div>
+  </div>
+  {% if c.resume_html %}<div role="tabpanel" id="r{{ n }}" aria-labelledby="tr{{ n }}" data-panel="r" hidden>
+    <div class="rtext">{{ c.resume_html }}</div>
+    <p class="small muted m-0 mt-2">Збережена копія з порталу без контактів, віку й дати народження.</p>
+  </div>{% endif %}
+  <a href="#rank" class="back" data-close="{{ n }}">↑ Згорнути</a>
+</td></tr>
+{% if loop.last %}</tbody>{% endif %}
+{% endfor %}
+<tbody><tr class="empty" id="empty" hidden><td colspan="{{ ncols }}">Нікого не знайдено. Змініть фільтр або пошук.</td></tr></tbody>
+</table>
+</div>
+
+<p class="small muted mt-4">Звіт згенеровано автоматично (оцінки: {{ models|join(', ') }}). Контакти кандидатів відкривайте лише для відібраних.</p>
+</main>
+<script type="application/json" id="tunedata">{{ tune|tojson }}</script>
+<script>
+(function(){
+const KEY = "picked:" + document.title;
+let picked = {};
+try { picked = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const boxes = $$(".pk"), rows = $$("tr.cand");
+const state = {g: "all", src: "", q: "", qt: "", only: false, qres: false};
+const resCache = {};
+// Українська латиниця, як translit() у rekruter.py: «київ» знаходить «Kyiv» і навпаки.
+const TR = {"а":"a","б":"b","в":"v","г":"h","ґ":"g","д":"d","е":"e","є":"ie","ж":"zh","з":"z","и":"y","і":"i","ї":"i",
+  "й":"i","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts",
+  "ч":"ch","ш":"sh","щ":"shch","ь":"","ю":"iu","я":"ia","ʼ":"","'":"","’":"","ы":"y","э":"e","ё":"e","ъ":""};
+const tr = s => [...s].map(ch => ch in TR ? TR[ch] : ch).join("");
+function resText(r){ if (!(r.id in resCache)) { const t = det(r).querySelector(".rtext");
+  const raw = t ? t.textContent.toLowerCase() : ""; resCache[r.id] = raw + "\n" + tr(raw); } return resCache[r.id]; }
+function hit(hay){ return hay.includes(state.q) || hay.includes(state.qt); }
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(picked)); } catch (e) {} }
+function updCount(){ const n = Object.keys(picked).length;
+  $("#cnt").textContent = "Відібрано: " + n; $("#copyBtn").textContent = "Скопіювати (" + n + ")";
+  $("#copyBtn").disabled = !n; $("#onlyPicked").textContent = "★ Відібрані" + (n ? " (" + n + ")" : ""); }
+function markPicked(){ boxes.forEach(b => { const r = b.closest("tr"); r.classList.toggle("pk-on", b.checked);
+  const d = document.getElementById("d" + r.id.slice(1)); if (d) d.classList.toggle("pk-on", b.checked); }); }
+boxes.forEach(b => { b.checked = !!picked[b.dataset.id];
+  b.addEventListener("change", () => { if (b.checked) picked[b.dataset.id] = 1; else delete picked[b.dataset.id];
+    save(); updCount(); markPicked(); if (state.only) apply(); }); });
+// Фото: велика копія в деталях бере те саме зображення з рядка (у файлі воно одне).
+$$("img[data-photo-of]").forEach(im => { const s = document.querySelector("#" + im.dataset.photoOf + " img.ph"); if (s) im.src = s.src; });
+const PKEY = "photos:" + document.title, phm = $("#phmode");
+function setPh(v){ ["all", "picked", "none"].forEach(k => document.body.classList.toggle("ph-" + k, k === v));
+  if (phm) phm.value = v; try { localStorage.setItem(PKEY, v); } catch (e) {} }
+if (phm) { let v = "all"; try { v = localStorage.getItem(PKEY) || "all"; } catch (e) {}
+  setPh(["all", "picked", "none"].includes(v) ? v : "all"); phm.addEventListener("change", () => setPh(phm.value)); }
+
+function det(row){ return document.getElementById("d" + row.id.slice(1)); }
+function showTab(n, tab, focus){
+  const d = document.getElementById("d" + n);
+  d.querySelectorAll("[role=tab]").forEach(t => { const on = t.dataset.tab === tab;
+    t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+  d.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== tab); }
+function setOpen(row, open){ const d = det(row), btn = row.querySelector(".tog");
+  d.hidden = !open; row.classList.toggle("open", open); btn.setAttribute("aria-expanded", open);
+  btn.textContent = open ? "Згорнути" : "Деталі"; }
+
+function apply(){
+  let shown = 0; const vis = {};
+  rows.forEach(r => {
+    const ok = (state.g === "all" || r.dataset.g === state.g) && (!state.src || r.dataset.src === state.src)
+      && (!state.q || hit(r.dataset.s) || (state.qres && hit(resText(r))))
+      && (!state.only || picked[r.dataset.id]);
+    r.hidden = !ok; if (!ok) det(r).hidden = true; else if (r.classList.contains("open")) det(r).hidden = false;
+    if (ok) { shown++; vis[r.dataset.g] = 1; }
+  });
+  $$("tbody[data-sec]").forEach(tb => tb.hidden = !vis[tb.dataset.sec]);
+  $("#empty").hidden = shown > 0;
+  $$("button[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === state.g));
+  $("#onlyPicked").setAttribute("aria-pressed", state.only);
+}
+$$("button[data-f]").forEach(b => b.addEventListener("click", () => {
+  state.g = (b.classList.contains("tile") && state.g === b.dataset.f) ? "all" : b.dataset.f; apply(); }));
+const src = $("#src"); if (src) src.addEventListener("change", () => { state.src = src.value; apply(); });
+$("#q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); state.qt = tr(state.q); apply(); });
+$("#qres").addEventListener("change", e => { state.qres = e.target.checked; apply(); });
+$("#onlyPicked").addEventListener("click", () => { state.only = !state.only; apply(); });
+$("#expandAll").addEventListener("click", e => {
+  const open = e.target.dataset.open !== "1"; e.target.dataset.open = open ? "1" : "";
+  e.target.textContent = open ? "Згорнути всі" : "Розгорнути всі";
+  rows.forEach(r => { if (!r.hidden) setOpen(r, open); }); });
+
+rows.forEach(r => {
+  r.querySelector(".tog").addEventListener("click", e => { e.stopPropagation(); setOpen(r, det(r).hidden); });
+  r.addEventListener("click", e => { if (e.target.closest("a,input,button,label")) return; setOpen(r, det(r).hidden); });
+});
+function openHash(){ const id = location.hash.slice(1); const r = id && document.getElementById(id);
+  if (r && r.classList.contains("cand")) { if (r.hidden) { state.g = "all"; state.src = ""; state.q = ""; state.only = false;
+      $("#q").value = ""; if (src) src.value = ""; apply(); }
+    setOpen(r, true); r.scrollIntoView({block: "start"}); r.querySelector(".tog").focus({preventScroll: true}); } }
+document.addEventListener("click", e => {
+  const tb = e.target.closest("[data-tab]"); if (tb) { e.preventDefault(); const n = tb.dataset.row, r = document.getElementById("c" + n);
+    const fromRow = !tb.closest(".dtabs"); setOpen(r, true); showTab(n, tb.dataset.tab, true);
+    if (fromRow) r.scrollIntoView({block: "start"}); return; }
+  const a = e.target.closest("a[data-open]"); if (a) { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); openHash(); return; }
+  const c = e.target.closest("a[data-close]"); if (c) { e.preventDefault(); const r = document.getElementById("c" + c.dataset.close);
+    setOpen(r, false); r.scrollIntoView({block: "center"}); r.querySelector(".tog").focus(); } });
+window.addEventListener("hashchange", openHash);
+document.addEventListener("keydown", e => {   // стрілки між вкладками деталей
+  const t = e.target.closest && e.target.closest("[role=tab]"); if (!t || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+  const tabs = [...t.parentNode.querySelectorAll("[role=tab]")], k = tabs.indexOf(t);
+  const nx = tabs[(k + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; showTab(nx.dataset.row, nx.dataset.tab, true); e.preventDefault(); });
+
+function pickedText(){
+  return boxes.filter(b => b.checked).map((b, i) => {
+    const d = b.dataset, head = [d.name, d.title, d.loc, d.sal].filter(Boolean).join(" · ");
+    return `${i + 1}. ${head}\n   ${d.g}, збіг ${d.pct}${d.url ? "\n   " + d.url : ""}${d.q ? "\n   Питання: " + d.q : ""}`;
+  }).join("\n\n");
+}
+$("#copyBtn").addEventListener("click", () => {
+  const text = pickedText(), n = boxes.filter(b => b.checked).length, box = $("#copybox");
+  const fallback = () => { box.classList.add("on"); const t = box.querySelector("textarea"); t.value = text; t.focus(); t.select(); };
+  if (!navigator.clipboard) return fallback();
+  navigator.clipboard.writeText(text).then(() => { box.classList.remove("on");
+    $("#cnt").textContent = "Скопійовано: " + n; $("#copyBtn").textContent = "Скопійовано ✓"; setTimeout(updCount, 2500); }, fallback);
+});
+$("#saveBtn").addEventListener("click", () => {
+  const list = boxes.filter(b => b.checked).map(b => ({id: b.dataset.id, name: b.dataset.name, url: b.dataset.url || ""}));
+  const blob = new Blob([JSON.stringify({report: document.title, saved: new Date().toISOString(), picked: list,
+    settings: changedKeys().length ? cfg : undefined}, null, 1)],
+    {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "відібрані — " + document.title.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80) + ".json";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  $("#cnt").textContent = "Збережено у файл: " + list.length; });
+$("#loadBtn").addEventListener("click", () => $("#loadFile").click());
+$("#loadFile").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { let ids = [];
+    let st = null;
+    try { const d = JSON.parse(t); ids = (d.picked || []).map(x => x.id || x); st = d.settings || null; } catch (err) { $("#cnt").textContent = "Файл не прочитано"; return; }
+    const known = new Set(boxes.map(b => b.dataset.id)); let n = 0;
+    ids.forEach(id => { if (known.has(id)) { picked[id] = 1; n++; } });
+    boxes.forEach(b => b.checked = !!picked[b.dataset.id]); save(); updCount(); markPicked(); apply();
+    if (st) { setCfg(st); saveCfg(); retune(); }
+    $("#cnt").textContent = "Відкрито з файлу: " + n + (ids.length > n ? " (ще " + (ids.length - n) + " немає в цьому звіті)" : "")
+      + (st ? " · з налаштуваннями вимог" : "");
+    e.target.value = ""; }); });
+
+// ---- Перерахунок рейтингу за налаштуваннями вимог. Повторює compute_match / ai_disagreement / ranked з rekruter.py
+// (паритет перевіряє tests/selftest.py). Бали не змінюються — лише обовʼязковість і вага вимог.
+const T = JSON.parse(document.getElementById("tunedata").textContent);
+const TKEY = "tune:" + document.title;
+const DEF = {}; T.reqs.forEach(r => DEF[r.id] = {type: r.type, level: r.level}); T.gates.forEach(g => DEF[g.id] = {type: "on"});
+const LBL = {}; T.reqs.concat(T.gates).forEach(x => LBL[x.id] = x.label);
+const LEVEL_UA = {high: "високий", mid: "середній", low: "низький"}, TYPE_UA = {must: "обовʼязково", nice: "бажано", off: "не враховувати", on: "враховувати"};
+let cfg = {};
+function setCfg(src){ cfg = {}; Object.keys(DEF).forEach(k => { cfg[k] = Object.assign({}, DEF[k], (src && src[k]) || {});
+  if (!(cfg[k].type in TYPE_UA)) cfg[k].type = DEF[k].type; if (DEF[k].level && !(cfg[k].level in LEVEL_UA)) cfg[k].level = DEF[k].level; }); }
+try { setCfg(JSON.parse(localStorage.getItem(TKEY) || "null")); } catch (e) { setCfg(null); }
+function saveCfg(){ try { localStorage.setItem(TKEY, JSON.stringify(cfg)); } catch (e) {} }
+function changedKeys(){ return Object.keys(DEF).filter(k => DEF[k].type !== cfg[k].type || DEF[k].level !== cfg[k].level); }
+// Округлення як у Python round(): до найближчого парного при точній половині.
+function pyRound(x, nd){ const m = Math.pow(10, nd), y = x * m;
+  if (Number.isInteger(y * 2) && !Number.isInteger(y)) { const f = Math.floor(y); return (f % 2 === 0 ? f : f + 1) / m; }
+  return Number(x.toFixed(nd)); }
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[ch]);
+function effReqs(){ return T.reqs.filter(r => cfg[r.id].type !== "off").map(r => ({id: r.id, label: r.label, type: cfg[r.id].type,
+  w: r.weight * T.pts[cfg[r.id].level] / T.pts[r.level], any: cfg[r.id].type === "must" ? r.any_of : ""})); }
+function altGroups(eff){ const a = {}; eff.forEach(r => { if (r.type === "must" && r.any) (a[r.any] = a[r.any] || []).push(r); });
+  Object.keys(a).forEach(k => { if (a[k].length < 2) delete a[k]; }); return a; }
+function compute(cid){
+  const c = T.cands[cid], eff = effReqs(), alts = altGroups(eff), units = [], seen = {};
+  eff.forEach(r => { if (seen[r.id]) return; const grp = (r.any && alts[r.any]) || [r]; grp.forEach(m => seen[m.id] = 1); units.push(grp); });
+  let total = 0, assessed = 0, got = 0, lo = 0, hi = 0; const failed = [], weak = [], unknown = [];
+  units.forEach(ms => {
+    const w = ms.reduce((a, m) => a + m.w, 0), vals = ms.map(m => c.s[m.id] || "nodata");
+    const nums = vals.filter(v => v !== "nodata").map(Number), hasNo = nums.length < vals.length;
+    const best = nums.length ? Math.max(...nums) : null;
+    total += w; lo += (best || 0) / 3 * w; hi += (hasNo ? 3 : best) / 3 * w;
+    if (best !== null) { assessed += w; got += best / 3 * w; }
+    if (ms[0].type !== "must" || (best !== null && best > T.must_weak_max)) return;
+    const l = ms.map(m => m.label).join(" або ");
+    if (hasNo) unknown.push(l); else if (best <= T.must_fail_max) failed.push(l); else weak.push(l);
+  });
+  const gOn = T.gates.filter(g => cfg[g.id].type !== "off");
+  const fg = gOn.filter(g => c.g[g.id][0] === "fail").map(g => g.label + (c.g[g.id][1] ? " (" + c.g[g.id][1] + ")" : ""));
+  const ug = gOn.filter(g => c.g[g.id][0] === "unknown").map(g => g.label);
+  const coverage = total ? pyRound(100 * assessed / total, 0) : 0;
+  const group = c.ex ? "excluded" : (failed.length || fg.length) ? "failed" : weak.length ? "weak" : (unknown.length || ug.length) ? "verify" : "confirmed";
+  let ai = "", conflict = ""; const ok = T.rec_ok[group], rec = c.rec;
+  if (ok && rec && !ok.includes(rec)) {
+    if (rec === "cannot_assess") { ai = "nodata"; conflict = "ШІ вважає, що в резюме замало даних для висновку — перевірте резюме самі"; }
+    else if (T.rec_order[rec] < Math.min(...ok.map(x => T.rec_order[x]))) { ai = "up";
+      conflict = "ШІ вважає кандидата сильнішим, ніж показують вимоги (радить «" + T.rec_ua[rec] + "») — гляньте резюме самі"; }
+    else { ai = "down"; conflict = "ШІ вважає кандидата слабшим, ніж показують вимоги (радить «" + T.rec_ua[rec] + "») — гляньте слабкі сторони"; }
+  }
+  const mustIds = new Set(eff.filter(r => r.type === "must").map(r => r.id).concat(gOn.map(g => g.id)));
+  return {group, coverage, low: coverage < T.coverage_min, ai, conflict, rec,
+    pct_low: total ? pyRound(100 * lo / total, 1) : 0, pct_high: total ? pyRound(100 * hi / total, 1) : 0,
+    match: assessed ? pyRound(100 * got / assessed, 1) : 0,
+    failed: fg.concat(failed), weak, unknown: ug.concat(unknown), unproven: c.iss.filter(i => mustIds.has(i)).map(i => LBL[i])};
+}
+window.__rankCompute = compute;   // для автотесту паритету з Python
+function rngText(m){ const a = pyRound(m.pct_low, 0), b = pyRound(m.pct_high, 0); return a === b ? a + "%" : a + "–" + b + "%"; }
+const NC = (document.querySelector("[data-ncols]") || {dataset: {ncols: 8}}).dataset.ncols;
+const pos0 = {}; rows.forEach((r, i) => pos0[r.dataset.id] = i);
+const setG = (el, g) => { el.className = el.className.replace(/\bg-\w+/, "g-" + g); el.dataset.g = g; };
+let retuned = false;
+function updControls(){
+  const eff = effReqs(), alts = altGroups(eff), tot = eff.reduce((a, r) => a + r.w, 0), byId = {};
+  eff.forEach(r => byId[r.id] = r);
+  T.reqs.forEach(r => { const k = cfg[r.id], tr = document.querySelector('#tune tr[data-rid="' + r.id + '"]');
+    tr.querySelector("[data-type]").value = k.type; const lv = tr.querySelector("[data-level]"); lv.value = k.level; lv.disabled = k.type === "off";
+    tr.querySelector("[data-w]").textContent = byId[r.id] ? Math.round(100 * byId[r.id].w / tot) + "%" : "—";
+    const alt = tr.querySelector("[data-alt]"); if (alt) alt.hidden = !(byId[r.id] && byId[r.id].any && alts[byId[r.id].any]);
+    tr.classList.toggle("chg", k.type !== DEF[r.id].type || k.level !== DEF[r.id].level); tr.classList.toggle("off", k.type === "off");
+    const th = document.querySelector('#rank th[data-rid="' + r.id + '"]'), isAlt = !!(byId[r.id] && byId[r.id].any && alts[byId[r.id].any]);
+    th.classList.toggle("must", k.type === "must"); th.classList.toggle("nice", k.type === "nice"); th.classList.toggle("off", k.type === "off"); th.classList.toggle("alt", isAlt);
+    $$('#rank td[data-rid="' + r.id + '"]').forEach(td => td.classList.toggle("off", k.type === "off"));
+    $$('[data-rt="' + r.id + '"]').forEach(x => x.textContent = TYPE_UA[k.type]); });
+  T.gates.forEach(g => { const k = cfg[g.id]; document.querySelector('#tune [data-gate="' + g.id + '"]').value = k.type;
+    document.querySelector('#tune tr[data-gid="' + g.id + '"]').classList.toggle("chg", k.type !== "on");
+    $$('#rank [data-gid="' + g.id + '"]').forEach(x => x.classList.toggle("off", k.type === "off")); });
+  const ch = changedKeys(), note = $("#tuneNote");
+  $("#tuneReset").disabled = !ch.length;
+  $("#tuneSum").textContent = ch.length ? "· змінено: " + ch.length : "";
+  note.classList.toggle("on", ch.length > 0);
+  note.innerHTML = ch.length ? "<b>Рейтинг перераховано за вашими налаштуваннями:</b> " + ch.map(k => {
+      const d = DEF[k], v = cfg[k], out = [];
+      if (d.type !== v.type) out.push(TYPE_UA[d.type === "on" ? "on" : d.type] + " → " + TYPE_UA[v.type]);
+      if (d.level && d.level !== v.level && v.type !== "off") out.push("пріоритет " + LEVEL_UA[d.level] + " → " + LEVEL_UA[v.level]);
+      return esc(LBL[k]) + ": " + out.join(", "); }).join("; ") + '. <button type="button" data-reset>Як було</button>' : "";
+}
+function retune(){
+  updControls();
+  if (!changedKeys().length && !retuned) return;   // початкові налаштування — таблиця вже така, як згенерував rekruter.py
+  retuned = true;
+  const res = {}; rows.forEach(r => res[r.dataset.id] = compute(r.dataset.id));
+  const ro = rec => rec in T.rec_order ? T.rec_order[rec] : 9, gi = g => T.groups.indexOf(g);
+  const order = rows.slice().sort((a, b) => { const x = res[a.dataset.id], y = res[b.dataset.id];
+    return gi(x.group) - gi(y.group) || ro(x.rec) - ro(y.rec) || y.pct_low - x.pct_low || y.match - x.match || pos0[a.dataset.id] - pos0[b.dataset.id]; });
+  const counts = {}; T.groups.forEach(g => counts[g] = 0); order.forEach(r => counts[res[r.dataset.id].group]++);
+  const tbl = $("#rank"), emptyTb = $("#empty").closest("tbody"), posNow = {};
+  const dets = {}; rows.forEach(r => dets[r.id] = det(r));
+  $$("tbody[data-sec]").forEach(tb => tb.remove());
+  let tb = null, cur = null;
+  order.forEach((r, i) => { const m = res[r.dataset.id], d = dets[r.id], pk = r.querySelector(".pk");
+    if (m.group !== cur) { cur = m.group; tb = document.createElement("tbody"); tb.dataset.sec = cur;
+      tb.innerHTML = '<tr class="grp g-' + cur + '"><th colspan="' + NC + '" scope="colgroup" data-ncols="' + NC + '">' + esc(T.group_ua[cur]) + " · " + counts[cur]
+        + '<span class="small">' + esc(T.group_hint[cur]) + "</span></th></tr>"; tbl.insertBefore(tb, emptyTb); }
+    posNow[r.id] = i + 1; setG(r, cur); setG(d, cur); tb.appendChild(r); tb.appendChild(d);
+    r.querySelector(".idx").textContent = i + 1;
+    r.querySelector(".pct").textContent = rngText(m); r.querySelector(".cov").textContent = "повнота " + m.coverage + "%";
+    pk.dataset.g = T.group_ua[cur]; pk.dataset.pct = rngText(m);
+    r.querySelector(".dyn").innerHTML = (m.ai ? '<span class="tag t-ai" title="' + esc(m.conflict) + '">' + esc(T.ai_flag_ua[m.ai]) + "</span>" : "")
+      + (m.low ? '<span class="tag t-warn" title="Оцінено менше ' + T.coverage_min + '% вимог за вагою">бідне резюме</span>' : "")
+      + (m.unproven.length ? '<span class="tag t-warn" title="Бал за обовʼязкову вимогу не підкріплено дослівною цитатою з резюме: ' + esc(m.unproven.join(", ")) + '">перевірте докази</span>' : "");
+    const li = (cls, b, t) => '<li class="' + cls + '"><b>' + b + "</b> " + t + "</li>";
+    d.querySelector("[data-dyn]").innerHTML = (m.failed.length ? li("f-bad", "Не виконано:", esc(m.failed.join("; "))) : "")
+      + (m.weak.length ? li("f-warn", "Лише частково:", esc(m.weak.join("; "))) : "")
+      + (m.unknown.length ? li("f-mid", "Спитати на дзвінку (у резюме немає):", esc(m.unknown.join("; "))) : "")
+      + (m.conflict ? li("f-ai", "Думка ШІ:", esc(m.conflict)) : "")
+      + (m.unproven.length ? li("f-warn", "Перевірте докази:", "бал за «" + esc(m.unproven.join("», «")) + "» не підкріплено дослівною цитатою з резюме — звірте з текстом резюме.") : "")
+      + (m.low ? li("f-warn", "Бідне резюме:", "оцінено менше " + T.coverage_min + "% вимог за вагою, висновки ненадійні.") : "");
+  });
+  const idRow = {}; rows.forEach(r => idRow[r.dataset.id] = r.id);
+  $$("[data-dups]").forEach(t => { t.textContent = "можливий дубль №" + t.dataset.dups.split(" ").map(x => posNow[idRow[x]]).sort((a, b) => a - b).join(", №"); });
+  $$("a[data-pos]").forEach(a => { a.textContent = "№" + posNow[a.getAttribute("href").slice(1)]; });
+  $$("[data-f]").forEach(b => { if (b.dataset.f === "all") return; const n = counts[b.dataset.f] || 0;
+    b.hidden = !n; const x = b.querySelector("[data-n]"); if (x) x.textContent = n; });
+  if (state.g !== "all" && !counts[state.g]) state.g = "all";
+  const v = counts.confirmed ? "<b>Дзвонити: " + counts.confirmed + ".</b>" + (counts.verify ? " Ще " + counts.verify + " — уточнити обовʼязкове на першому дзвінку." : "")
+    : counts.verify ? "<b>Шортлиста поки немає:</b> жоден кандидат не підтвердив резюме все обовʼязкове. " + counts.verify + " — уточнити на першому дзвінку."
+    : "<b>Шортлиста немає:</b> жоден кандидат не виконує обовʼязкові вимоги. Варто переглянути профіль або джерела пошуку.";
+  $("#verdict").innerHTML = '<p class="verdict">' + v + "</p>";
+  apply();
+}
+$$("#tune select").forEach(sel => sel.addEventListener("change", () => {
+  const k = sel.dataset.type || sel.dataset.level || sel.dataset.gate;
+  if (sel.dataset.level) cfg[k].level = sel.value; else cfg[k].type = sel.value;
+  saveCfg(); retune(); }));
+function resetCfg(){ setCfg(null); saveCfg(); retune(); }
+$("#tuneReset").addEventListener("click", resetCfg);
+$("#tuneNote").addEventListener("click", e => { if (e.target.closest("[data-reset]")) resetCfg(); });
+function barH(){ const bar = $("#bar"); const h = getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
+  const th = $("#rank thead th"), hh = th && getComputedStyle(th).position === "sticky" ? $("#rank thead").offsetHeight : 0;
+  document.documentElement.style.setProperty("--barh", h + "px");
+  document.documentElement.style.setProperty("--headh", hh + "px"); }
+window.addEventListener("resize", barH); barH();
+updCount(); markPicked(); retune(); apply(); openHash();
+})();
+</script>
+</body></html>

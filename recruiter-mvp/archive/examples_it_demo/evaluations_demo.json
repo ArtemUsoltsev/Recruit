@@ -1,0 +1,490 @@
+[
+  {
+    "candidate_id": "8de83c2dd1ba",
+    "requirements": [
+      {
+        "id": "R1",
+        "score": "3",
+        "evidence": "8 років комерційного досвіду: фріланс 2018–2019, RetailSoft 2019–2022, PayFlow 2022 – дотепер."
+      },
+      {
+        "id": "R2",
+        "score": "3",
+        "evidence": "FastAPI у PayFlow (платіжний API, ~2 млн транзакцій/міс), Django/DRF у RetailSoft."
+      },
+      {
+        "id": "R3",
+        "score": "3",
+        "evidence": "Оптимізація запитів PostgreSQL з конкретним результатом (40 с → 2 с), індекси, партиціювання."
+      },
+      {
+        "id": "R4",
+        "score": "3",
+        "evidence": "B2, щоденні дзвінки з партнерами з ЄС."
+      },
+      {
+        "id": "R5",
+        "score": "3",
+        "evidence": "Celery + RabbitMQ для фонових задач; asyncio прямо не згадано."
+      },
+      {
+        "id": "R6",
+        "score": "3",
+        "evidence": "AWS: ECS, RDS, S3, Lambda."
+      },
+      {
+        "id": "R7",
+        "score": "3",
+        "evidence": "Docker, GitLab CI."
+      },
+      {
+        "id": "R8",
+        "score": "3",
+        "evidence": "Fintech із 2022 року, інтеграції з 5 банками-еквайєрами (ISO 8583, REST)."
+      },
+      {
+        "id": "R9",
+        "score": "3",
+        "evidence": "Менторить двох middle-розробників, веде code review."
+      }
+    ],
+    "summary": "Майже ідеальний збіг: 8 років Python, зараз робить саме платіжний API на FastAPI з інтеграціями банків, має вимірювані результати в оптимізації PostgreSQL. Очікування ($4 200) вкладаються в бюджет.",
+    "strengths": [
+      "Профільний fintech-досвід: платежі, інтеграції з банками через ISO 8583",
+      "Конкретні результати з оптимізації PostgreSQL",
+      "Повний стек вакансії: FastAPI + Django, Celery, AWS, Docker",
+      "Менторство та code review"
+    ],
+    "weaknesses": [
+      "Досвід asyncio явно не описаний",
+      "На поточному місці ~4 роки — може бути складніше переманити"
+    ],
+    "contradictions": [],
+    "call_questions": [
+      "Чому зараз розглядаєте зміну роботи після ~4 років у PayFlow?",
+      "Розкажіть про найскладнішу інтеграцію з банком: що йшло не так і як вирішили?",
+      "Чи працювали з asyncio у продакшені, чи лише Celery?",
+      "Які очікування щодо формату: гібрид у Києві влаштовує?"
+    ],
+    "recommendation": "shortlist",
+    "confidence": "high"
+  },
+  {
+    "candidate_id": "446380c3f162",
+    "requirements": [
+      {
+        "id": "R1",
+        "score": "1",
+        "evidence": "Комерційно з 03.2023 — близько 3,7 року, плюс пів року стажування; трохи менше 4 років."
+      },
+      {
+        "id": "R2",
+        "score": "1",
+        "evidence": "REST API на Flask; Django/DRF чи FastAPI у резюме не згадано."
+      },
+      {
+        "id": "R3",
+        "score": "1",
+        "evidence": "Основна БД — MySQL, PostgreSQL «базово»; оптимізації запитів не описано."
+      },
+      {
+        "id": "R4",
+        "score": "0",
+        "evidence": "Pre-Intermediate (A2), лише читання документації."
+      },
+      {
+        "id": "R5",
+        "score": "0",
+        "evidence": "У резюме не згадано."
+      },
+      {
+        "id": "R6",
+        "score": "0",
+        "evidence": "У резюме не згадано."
+      },
+      {
+        "id": "R7",
+        "score": "1",
+        "evidence": "Docker лише для локальної розробки; CI/CD не згадано."
+      },
+      {
+        "id": "R8",
+        "score": "0",
+        "evidence": "Досвід у логістиці, не fintech."
+      },
+      {
+        "id": "R9",
+        "score": "nodata",
+        "evidence": "У резюме не згадано."
+      }
+    ],
+    "summary": "Міцний Middle на Flask/MySQL у логістиці, але не закриває кілька обов'язкових вимог: рівень англійської нижче B1, PostgreSQL лише базово, стек фреймворків інший.",
+    "strengths": [
+      "Стабільний досвід в одній компанії, від стажера до розробника",
+      "Досвід з REST API для мобільного застосунку"
+    ],
+    "weaknesses": [
+      "Англійська A2 — нижче вимоги B1",
+      "Немає досвіду з Django/FastAPI",
+      "PostgreSQL базово, основна БД MySQL",
+      "Немає хмари, черг, fintech"
+    ],
+    "contradictions": [],
+    "call_questions": [
+      "(не рекомендовано до дзвінка)"
+    ],
+    "recommendation": "reject",
+    "confidence": "high"
+  },
+  {
+    "candidate_id": "83481b1f720b",
+    "requirements": [
+      {
+        "id": "R1",
+        "score": "0",
+        "evidence": "9 років комерційно на Java; Python — скрипти й некомерційний pet-проєкт близько року."
+      },
+      {
+        "id": "R2",
+        "score": "1",
+        "evidence": "Pet-проєкт на FastAPI (некомерційний); комерційні REST-сервіси на Spring Boot."
+      },
+      {
+        "id": "R3",
+        "score": "3",
+        "evidence": "PostgreSQL: проєктування схем, тюнінг запитів у BankTech Solutions."
+      },
+      {
+        "id": "R4",
+        "score": "3",
+        "evidence": "B2, проєкти для банків Європи."
+      },
+      {
+        "id": "R5",
+        "score": "1",
+        "evidence": "Kafka та асинхронна обробка в Java-стеку; Celery/asyncio не згадано."
+      },
+      {
+        "id": "R6",
+        "score": "3",
+        "evidence": "AWS EKS."
+      },
+      {
+        "id": "R7",
+        "score": "1",
+        "evidence": "Kubernetes (EKS) передбачає контейнери; Docker і CI/CD прямо не названо."
+      },
+      {
+        "id": "R8",
+        "score": "3",
+        "evidence": "Процесинг карткових платежів у BankTech Solutions, проєкти для банків."
+      },
+      {
+        "id": "R9",
+        "score": "3",
+        "evidence": "Тімлід групи з 4 розробників."
+      }
+    ],
+    "summary": "Сильна Senior Java-розробниця з профільним досвідом платежів і PostgreSQL, яка хоче перейти в Python. Головна must-вимога (4 роки комерційного Python) не виконана; очікування ($4 800) вище бюджету.",
+    "strengths": [
+      "Глибокий домен: процесинг карткових платежів, банки ЄС",
+      "Сильний PostgreSQL",
+      "Лідерський досвід, англійська B2"
+    ],
+    "weaknesses": [
+      "Комерційного досвіду на Python немає",
+      "Очікування $4 800 перевищують бюджет $4 500",
+      "Буде період адаптації до Python-екосистеми"
+    ],
+    "contradictions": [
+      "Заголовок посади Java Developer, а в навичках вказано Python без комерційного підтвердження"
+    ],
+    "call_questions": [
+      "Наскільки серйозно плануєте перехід на Python і що вже зробили для цього?",
+      "Покажіть pet-проєкт на FastAPI: що там реалізовано?",
+      "Чи готові розглянути пропозицію в межах $4 500?"
+    ],
+    "recommendation": "maybe",
+    "confidence": "high"
+  },
+  {
+    "candidate_id": "60cbe50ef8cf",
+    "requirements": [
+      {
+        "id": "R1",
+        "score": "1",
+        "evidence": "За історією роботи — з 09.2023, тобто ~3 роки, з них ~9 міс. Junior; заявлено «5+ років»."
+      },
+      {
+        "id": "R2",
+        "score": "2",
+        "evidence": "FastAPI у CryptoPay, Django REST API у ShopNow; деталей реалізації небагато."
+      },
+      {
+        "id": "R3",
+        "score": "1",
+        "evidence": "PostgreSQL у списку стеку CryptoPay; проєктування схем чи оптимізацію не описано."
+      },
+      {
+        "id": "R4",
+        "score": "2",
+        "evidence": "Заявлено Fluent, без підтвердження (сертифікат, міжнародні проєкти)."
+      },
+      {
+        "id": "R5",
+        "score": "1",
+        "evidence": "Kafka у списку навичок без контексту використання."
+      },
+      {
+        "id": "R6",
+        "score": "1",
+        "evidence": "AWS, GCP, Azure у навичках, без жодного прикладу з досвіду роботи."
+      },
+      {
+        "id": "R7",
+        "score": "1",
+        "evidence": "Kubernetes у CryptoPay; Docker та CI/CD прямо не згадані."
+      },
+      {
+        "id": "R8",
+        "score": "2",
+        "evidence": "Платіжний шлюз у CryptoPay (криптоплатежі)."
+      },
+      {
+        "id": "R9",
+        "score": "nodata",
+        "evidence": "У резюме не згадано."
+      }
+    ],
+    "summary": "Резюме з релевантним стеком (FastAPI, Django, платіжний шлюз), але заявлений рівень не підтверджується історією роботи: фактично ~3 роки досвіду, з них частина Junior. Багато навичок без прикладів.",
+    "strengths": [
+      "Релевантний стек FastAPI/Django",
+      "Досвід із платіжним шлюзом (крипто)",
+      "Заявлена вільна англійська"
+    ],
+    "weaknesses": [
+      "Фактичний стаж менший за вимогу 4 роки",
+      "PostgreSQL без деталей",
+      "Немає менторства / code review"
+    ],
+    "contradictions": [
+      "Заявлено «5+ років», а за датами — ~3 роки (з 09.2023) і освіта завершена у 2023",
+      "Перетин дат: ShopNow до 03.2025, а CryptoPay з 01.2025",
+      "Посада Senior і «спроєктував архітектуру платіжного шлюзу» після ~1,5 року досвіду",
+      "Дуже широкий список технологій (3 хмари, ML, Go, Rust) без підтвердження в досвіді"
+    ],
+    "call_questions": [
+      "Як ви рахуєте «5+ років» — що було до 09.2023?",
+      "Чому періоди в ShopNow і CryptoPay перетинаються на 3 місяці?",
+      "Яку саме роль ви мали в архітектурі платіжного шлюзу CryptoPay, хто ще був у команді?",
+      "Опишіть конкретну задачу з оптимізації PostgreSQL, яку ви розв'язували.",
+      "Де саме ви використовували AWS, GCP та Azure?"
+    ],
+    "recommendation": "maybe",
+    "confidence": "medium"
+  },
+  {
+    "candidate_id": "96649bc78bd9",
+    "requirements": [
+      {
+        "id": "R1",
+        "score": "3",
+        "evidence": "7 років з Python (2019 – дотепер), але останні 5 — у data engineering, а не backend."
+      },
+      {
+        "id": "R2",
+        "score": "1",
+        "evidence": "Лише невеликий внутрішній API на FastAPI (сам пише «базово»)."
+      },
+      {
+        "id": "R3",
+        "score": "3",
+        "evidence": "PostgreSQL та Redshift, оптимізація важких аналітичних запитів."
+      },
+      {
+        "id": "R4",
+        "score": "2",
+        "evidence": "Intermediate (B1) — на межі вимоги."
+      },
+      {
+        "id": "R5",
+        "score": "2",
+        "evidence": "Celery-задачі у «ФінАналітиці», оркестрація Airflow."
+      },
+      {
+        "id": "R6",
+        "score": "3",
+        "evidence": "AWS: S3, Glue, Redshift."
+      },
+      {
+        "id": "R7",
+        "score": "2",
+        "evidence": "Docker, GitHub Actions."
+      },
+      {
+        "id": "R8",
+        "score": "2",
+        "evidence": "Звірка транзакцій з банками (2019–2021), страхові дані."
+      },
+      {
+        "id": "R9",
+        "score": "nodata",
+        "evidence": "У резюме не згадано."
+      }
+    ],
+    "summary": "Досвідчений Python-інженер із сильним PostgreSQL, AWS і досвідом звірки банківських транзакцій, але останні роки — data engineering. Розробка REST API — найслабше місце.",
+    "strengths": [
+      "7 років Python",
+      "Сильна робота з SQL та оптимізація запитів",
+      "AWS, Docker, CI/CD",
+      "Досвід звірки транзакцій з банками"
+    ],
+    "weaknesses": [
+      "Мало досвіду в розробці REST API",
+      "Англійська на межі вимоги (B1)",
+      "Немає досвіду менторства"
+    ],
+    "contradictions": [],
+    "call_questions": [
+      "Що саме робить ваш внутрішній API на FastAPI: скільки ендпоінтів, авторизація, тести?",
+      "Чи цікаво вам повернутися з data engineering у backend-розробку продукту?",
+      "Розкажіть про задачі звірки транзакцій з банками: формати, обсяги, помилки.",
+      "Оцініть свою розмовну англійську: чи вели дзвінки із зарубіжними партнерами?"
+    ],
+    "recommendation": "maybe",
+    "confidence": "high"
+  },
+  {
+    "candidate_id": "f2a1de66a392",
+    "requirements": [
+      {
+        "id": "R1",
+        "score": "3",
+        "evidence": "11 років backend-розробки на Python."
+      },
+      {
+        "id": "R2",
+        "score": "3",
+        "evidence": "FastAPI у GlobalPay, Django/DRF у Ciklum."
+      },
+      {
+        "id": "R3",
+        "score": "3",
+        "evidence": "PostgreSQL: шардинг, оптимізація."
+      },
+      {
+        "id": "R4",
+        "score": "3",
+        "evidence": "C1, віддалена робота на нідерландську компанію, виступ на PyCon UA."
+      },
+      {
+        "id": "R5",
+        "score": "3",
+        "evidence": "Celery, asyncio."
+      },
+      {
+        "id": "R6",
+        "score": "3",
+        "evidence": "AWS, Kubernetes."
+      },
+      {
+        "id": "R7",
+        "score": "3",
+        "evidence": "Docker, Jenkins, Kubernetes."
+      },
+      {
+        "id": "R8",
+        "score": "3",
+        "evidence": "Lead у GlobalPay: інтеграції з PSP (Adyen, Stripe) та банками."
+      },
+      {
+        "id": "R9",
+        "score": "3",
+        "evidence": "Керує командою з 7 інженерів."
+      }
+    ],
+    "summary": "Технічно найсильніша кандидатка: повне покриття вимог і лідерський досвід у платіжній компанії. Ключовий ризик — очікування від $6 000 при бюджеті до $4 500 і рівень Lead, вищий за посаду.",
+    "strengths": [
+      "Повне покриття стеку і домену (PSP, банки)",
+      "Лідерство команди з 7 інженерів",
+      "Англійська C1, публічні виступи"
+    ],
+    "weaknesses": [
+      "Очікування від $6 000 — на третину вище бюджету",
+      "Overqualified для Middle+/Senior: ризик втрати мотивації"
+    ],
+    "contradictions": [],
+    "call_questions": [
+      "Очікування від $6 000: чи є гнучкість, і що, крім грошей, важливо в пропозиції?",
+      "Чому розглядаєте перехід з Lead-ролі на позицію розробника?",
+      "Що мотивує піти з GlobalPay?"
+    ],
+    "recommendation": "shortlist",
+    "confidence": "high"
+  },
+  {
+    "candidate_id": "6e433af10bf8",
+    "requirements": [
+      {
+        "id": "R1",
+        "score": "0",
+        "evidence": "Комерційно з 2024 року — близько 2 років, Junior."
+      },
+      {
+        "id": "R2",
+        "score": "1",
+        "evidence": "Django/DRF, CRUD API для інтернет-магазинів."
+      },
+      {
+        "id": "R3",
+        "score": "1",
+        "evidence": "PostgreSQL у стеку; проєктування й оптимізацію не описано."
+      },
+      {
+        "id": "R4",
+        "score": "2",
+        "evidence": "B1."
+      },
+      {
+        "id": "R5",
+        "score": "0",
+        "evidence": "У резюме не згадано."
+      },
+      {
+        "id": "R6",
+        "score": "0",
+        "evidence": "У резюме не згадано."
+      },
+      {
+        "id": "R7",
+        "score": "1",
+        "evidence": "Docker; CI/CD не згадано."
+      },
+      {
+        "id": "R8",
+        "score": "0",
+        "evidence": "Немає fintech-досвіду."
+      },
+      {
+        "id": "R9",
+        "score": "0",
+        "evidence": "Junior, менторства немає."
+      }
+    ],
+    "summary": "Junior з ~2 роками досвіду на Django. Може бути цікавим для молодшої позиції, але не для Middle+/Senior.",
+    "strengths": [
+      "Релевантний базовий стек Django/DRF + PostgreSQL",
+      "Англійська B1"
+    ],
+    "weaknesses": [
+      "Стаж ~2 роки замість 4+",
+      "Немає досвіду з оптимізацією БД, чергами, хмарою, fintech"
+    ],
+    "contradictions": [],
+    "call_questions": [
+      "(не рекомендовано до дзвінка)"
+    ],
+    "recommendation": "reject",
+    "confidence": "high"
+  }
+]

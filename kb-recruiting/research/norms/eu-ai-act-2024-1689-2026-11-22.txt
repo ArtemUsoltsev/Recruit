@@ -1,0 +1,17 @@
+Regulation (EU) 2024/1689 (Artificial Intelligence Act), OJ L, 12.7.2024
+Source: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689 (opened 2026-11-22 in the user's browser, innerText). Original OJ text; later amendments NOT checked.
+Excerpts: Annex III point 4; Article 26(1)-(5); Article 113
+
+ANNEX III, point 4.
+Employment, workers’ management and access to self-employment:
+(a) AI systems intended to be used for the recruitment or selection of natural persons, in particular to place targeted job advertisements, to analyse and filter job applications, and to evaluate candidates;
+(b) AI systems intended to be used to make decisions affecting terms of work-related relationships, the promotion or termination of work-related contractual relationships, to allocate tasks based on individual behaviour or personal traits or characteristics or to monitor and evaluate the performance and behaviour of persons in such relationships.
+
+Article 26. Obligations of deployers of high-risk AI systems
+1. Deployers of high-risk AI systems shall take appropriate technical and organisational measures to ensure they use such systems in accordance with the instructions for use accompanying the systems, pursuant to paragraphs 3 and 6.
+2. Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support.
+4. Without prejudice to paragraphs 1 and 2, to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system.
+
+Article 113. Entry into force and application
+It shall apply from 2 August 2026.
+However: (a) Chapters I and II shall apply from 2 February 2025; (b) Chapter III Section 4, Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of Article 101; (c) Article 6(1) and the corresponding obligations in this Regulation shall apply from 2 August 2027.

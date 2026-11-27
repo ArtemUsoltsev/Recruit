@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Candidate (портальний кандидат для рекрутер-MVP)",
+  "description": "Один кандидат, зібраний зі сторінки резюме без акаунта роботодавця (контакти не відкриті). Поля name/title/location/experience_years/salary/skills/source/url/resume_text збігаються з тим, що читає recruiter-mvp/rekruter.py import. Решта полів — додаткові, rekruter.py зберігає їх у колонці raw.",
+  "type": "object",
+  "required": ["id", "source", "url", "resume_text"],
+  "properties": {
+    "id": {"type": "string", "description": "<source>:<id на порталі>, напр. workua:1474867, robotaua:24960090"},
+    "source": {"type": "string", "enum": ["workua", "robotaua", "djinni", "linkedin", "manual"]},
+    "url": {"type": "string", "description": "Постійне посилання на резюме (без query-параметрів)"},
+    "scraped_at": {"type": "string", "description": "ISO-час збору"},
+    "contacts_available": {"type": "boolean", "description": "false — контакти ще не відкриті, рекрутер відкриває їх сам для шортліста"},
+    "name": {"type": ["string", "null"], "description": "Лише ім'я, як його показує портал без входу; null, якщо приховано"},
+    "title": {"type": ["string", "null"], "description": "Посада з заголовка резюме"},
+    "desired_positions": {"type": "array", "items": {"type": "string"}},
+    "age": {"type": ["integer", "null"], "description": "Не використовувати в скорингу (захищена ознака)"},
+    "location": {"type": ["string", "null"]},
+    "relocation": {"type": "array", "items": {"type": "string"}, "description": "Готовий працювати: міста / Дистанційно"},
+    "employment": {"type": ["string", "null"]},
+    "work_format": {"type": ["string", "null"]},
+    "salary": {"type": ["string", "null"], "description": "Як на порталі: '25 000 грн', '1 500 $'"},
+    "salary_parsed": {"type": ["object", "null"], "properties": {"amount": {"type": "number"}, "currency": {"type": "string"}, "raw": {"type": "string"}}},
+    "experience_years": {"type": ["number", "null"], "description": "Загальний стаж за даними порталу (усі місця роботи, не лише профільні)"},
+    "experience": {"type": "array", "items": {"type": "object", "properties": {
+      "position": {"type": "string"}, "company": {"type": ["string", "null"]},
+      "period_raw": {"type": ["string", "null"]}, "months": {"type": ["integer", "null"]},
+      "description": {"type": "string"}}}},
+    "experience_section": {"type": "string", "description": "Robota.ua: сирий текст блоку досвіду"},
+    "education": {"type": "array", "items": {"type": "object", "properties": {"institution": {"type": ["string", "null"]}, "details": {"type": "string"}}}},
+    "skills": {"type": "array", "items": {"type": "string"}},
+    "languages": {"type": "array", "items": {"type": "string"}},
+    "resume_format": {"type": "string", "enum": ["form", "file"], "description": "file — резюме завантажене файлом, текст узято з 'версії для швидкого перегляду'"},
+    "updated_raw": {"type": ["string", "null"]},
+    "resume_text": {"type": "string", "description": "Повний видимий текст резюме без службових рядків про контакти. Головне поле для скорингу."}
+  }
+}

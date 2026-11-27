@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лонгліст: Python Backend Developer (Middle+/Senior), fintech</title>
+<style>
+:root{color-scheme:light dark;
+--fs-2xs:11px;--fs-xs:12px;--fs-sm:13px;--fs-md:15px;--fs-lg:18px;--fs-xl:24px;
+--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--r-sm:4px;--r-md:8px;--r-lg:12px;--r-pill:99px;
+--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#5d6679;--line:#e4e7ec;--ctl:#848da0;--accent:#2f5597;--accentbg:#eef3fb;
+--good:#146c3f;--goodbg:#e3f4ea;--mid:#855800;--midbg:#fff4d6;--warn:#a33f06;--warnbg:#fdebd3;--bad:#b42318;--badbg:#fde8e7;--nabg:#eceef2}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1c2027;--ink:#e6e8ec;--muted:#98a2b3;--line:#2c323c;--ctl:#6b7487;
+--accent:#7aa2e3;--accentbg:#1f2a3d;--good:#5dd39e;--goodbg:#173326;--mid:#f0c35a;--midbg:#3a2f12;--warn:#f5a35c;--warnbg:#3a2614;
+--bad:#ff8a80;--badbg:#3d1c1a;--nabg:#2c323c}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--barh,60px) + var(--headh,0px) + 8px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:var(--fs-xl);line-height:1.25;margin:0 0 4px}h2{font-size:var(--fs-lg);margin:0}
+.muted{color:var(--muted)}.small{font-size:var(--fs-sm)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:12px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
+button,input,select{font:inherit;font-size:var(--fs-sm);color:var(--ink)}
+button{padding:5px 10px;min-height:32px;border-radius:var(--r-md);border:1px solid var(--ctl);background:var(--card);cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--accent);background:var(--accentbg);color:var(--accent);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+ul{margin:0;padding-left:18px}li{margin:2px 0}
+details>summary{cursor:pointer;color:var(--accent)}
+.m-0{margin:0}.mt-1{margin-top:var(--sp-1)}.mt-2{margin-top:var(--sp-2)}.mt-3{margin-top:var(--sp-3)}.mt-4{margin-top:var(--sp-4)}
+.mb-2{margin-bottom:var(--sp-2)}.tc{text-align:center}
+.skip{position:absolute;left:-9999px;top:8px;z-index:10;background:var(--card);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-md)}
+.skip:focus{left:16px}
+.ctl{min-height:32px;border:1px solid var(--ctl);border-radius:var(--r-md);background:var(--card);padding:4px 6px}
+.chk{display:inline-flex;gap:var(--sp-1);align-items:center;cursor:pointer}
+
+/* Верх: вердикт, групи-фільтри, воронка */
+.verdict{font-size:var(--fs-lg);margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.tile{display:block;text-align:left;padding:10px 12px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);min-height:0}
+.tile b{font-size:var(--fs-xl);line-height:1.1;font-variant-numeric:tabular-nums;margin-right:6px}
+.tile .h{display:block;font-size:var(--fs-xs);color:var(--muted);margin-top:2px;font-weight:400}
+.tile[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.funnel{margin-top:12px}
+.funnel table{margin-top:8px}
+
+/* Групи: колір = одна шкала для всього звіту */
+.pill{display:inline-block;padding:1px 8px;border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:600;white-space:nowrap}
+.g-confirmed{--gc:var(--good);--gb:var(--goodbg)}.g-verify{--gc:var(--mid);--gb:var(--midbg)}
+.g-weak{--gc:var(--warn);--gb:var(--warnbg)}.g-failed{--gc:var(--bad);--gb:var(--badbg)}.g-excluded{--gc:var(--muted);--gb:var(--nabg)}
+.pill{background:var(--gb);color:var(--gc)}
+
+/* Липка панель */
+#bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line);
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+#q{padding:5px 8px;min-height:32px;border:1px solid var(--ctl);border-radius:var(--r-md);background:var(--card);width:150px}
+#copyBtn{margin-left:auto}
+#copybox{display:none;margin:0 0 12px}#copybox.on{display:block}
+#copybox textarea{width:100%;height:140px;font:12px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--ctl);border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+
+/* Легенда */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:var(--fs-xs);color:var(--muted);margin:0 0 8px}
+.legend #expandAll{margin-left:auto}
+.legend .hm{display:inline-block;width:22px;min-width:0;height:auto;padding:0;margin-right:3px}
+
+/* Таблиця */
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-size:var(--fs-xs);color:var(--muted);font-weight:600;background:var(--card)}
+#rank thead th{position:sticky;top:var(--barh,0px);z-index:2;box-shadow:0 1px 0 var(--line)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+#rank thead th.hm{width:58px;text-align:center;font-weight:600;line-height:1.2;vertical-align:bottom}
+#rank thead th.must{color:var(--ink)}
+#rank thead th.must::after{content:"обовʼязк.";display:block;font-weight:400;font-size:var(--fs-2xs);color:var(--muted)}
+td.hm{text-align:center;font-size:var(--fs-sm);font-variant-numeric:tabular-nums;width:58px}
+.hm{border-radius:var(--r-sm)}
+.s-hi{background:var(--goodbg);color:var(--good)}.s-md{background:var(--midbg);color:var(--mid)}.s-lo{background:var(--badbg);color:var(--bad)}
+.s-na{background:var(--nabg);color:var(--muted)}
+tr.grp th{background:var(--bg);font-size:var(--fs-md);color:var(--ink);padding:14px 10px 8px;border-left:4px solid var(--gc)}
+tr.grp th .small{font-weight:400;color:var(--muted);margin-left:6px}
+tr.cand{cursor:pointer}
+tr.cand:hover td{background:color-mix(in srgb,var(--accentbg) 50%,transparent)}
+tr.cand td:first-child{border-left:4px solid var(--gc)}
+tr.cand.open td{border-bottom-color:transparent;background:var(--accentbg)}
+.pick{width:32px;text-align:center;padding-left:6px;padding-right:0}
+.pick input{width:20px;height:20px;margin:2px 0 0;cursor:pointer;accent-color:var(--accent)}
+.idx{color:var(--muted);font-size:var(--fs-sm);width:28px}
+.who{min-width:260px}
+.over{color:var(--bad)}
+.who .nm{font-weight:600;color:var(--ink);text-decoration:none}
+.who .meta{font-size:var(--fs-sm);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+tr.cand.open .sum{display:none}
+.who .sum{font-size:var(--fs-sm);margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.links{white-space:nowrap;font-size:var(--fs-sm)}
+.links a{display:inline-block;margin-right:8px}
+.tag{display:inline-block;font-size:var(--fs-xs);font-weight:600;padding:0 6px;border-radius:var(--r-sm);margin:2px 4px 0 0;white-space:nowrap}
+.t-bad{background:var(--badbg);color:var(--bad)}.t-warn{background:var(--warnbg);color:var(--warn)}
+.t-mid{background:var(--midbg);color:var(--mid)}.t-na{background:var(--nabg);color:var(--muted)}.t-ai{background:var(--accentbg);color:var(--accent)}
+.pct{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:var(--fs-md)}
+.cov{font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
+.tog{min-height:28px;padding:2px 8px;font-size:var(--fs-xs);white-space:nowrap}
+tr.det>td{background:var(--card);padding:4px 16px 18px 52px;border-bottom:2px solid var(--line)}
+.flags{margin:6px 0 0;padding:0;list-style:none}
+.flags li{margin:3px 0;font-size:var(--fs-md)}
+.flags b{font-weight:600}
+.f-bad b{color:var(--bad)}.f-warn b{color:var(--warn)}.f-mid b{color:var(--mid)}.f-muted b{color:var(--muted)}.f-ai b{color:var(--accent)}
+.det h3{margin:0 0 4px;font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+.dmeta{font-size:var(--fs-sm);color:var(--muted);margin-top:var(--sp-3)}
+.dhead{display:flex;align-items:flex-end;gap:var(--sp-2);border-bottom:1px solid var(--line);margin:var(--sp-2) 0 var(--sp-3)}
+.dtabs{display:flex;gap:var(--sp-1);margin-bottom:-1px}
+.dtabs [role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:36px;padding:6px 12px;
+  color:var(--muted);font-weight:600;font-size:var(--fs-sm)}
+.dtabs [role=tab][aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.dtabs [role=tab]:hover{color:var(--ink)}
+.dtabs .plink{margin-left:auto;font-size:var(--fs-sm);padding:0 var(--sp-1) var(--sp-2)}
+.ov{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:var(--sp-4);align-items:start}
+.lead{font-size:var(--fs-md);margin:0}
+.calls{background:var(--accentbg);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4)}
+.calls h3{color:var(--accent)!important}
+.calls ol{margin:0;padding-left:20px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-3);margin-top:var(--sp-3)}
+.evid{margin-top:12px}
+.evid td{border-bottom:1px solid var(--line)}
+.evid td.hm{width:34px;font-size:var(--fs-xs)}
+.req-m{font-weight:600}
+.back{font-size:var(--fs-sm);margin-top:10px;display:inline-block}
+.empty td{text-align:center;color:var(--muted);padding:24px}
+.method{font-size:var(--fs-sm);color:var(--muted)}
+.rtext{max-width:820px;margin:0 0 var(--sp-1);font-size:var(--fs-md);line-height:1.5;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:18px 22px}
+.rtext p{margin:0 0 4px}.rtext .gap{height:6px}
+.rtext ul{margin:2px 0 8px;padding-left:20px}.rtext li{margin:2px 0}
+.rhead{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px}
+.rtitle{font-size:var(--fs-lg);font-weight:700;line-height:1.3}
+.rmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rchip{font-size:var(--fs-xs);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-pill);padding:1px 9px}
+.rchip span{color:var(--muted)}
+.rnote{font-size:var(--fs-xs);color:var(--muted);margin-top:6px}
+.rsec{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:18px 0 8px;
+  padding-bottom:3px;border-bottom:1px solid var(--line)}
+.rrole{font-weight:700;font-size:var(--fs-md);margin-top:12px}
+.rorg{color:var(--muted);font-size:var(--fs-sm)}
+.rdate{display:inline-block;font-size:var(--fs-xs);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accentbg);
+  border-radius:var(--r-sm);padding:0 6px;margin:3px 0 6px}
+.rkv span,.rlabel{font-weight:600}
+.rlabel{margin-top:6px}
+.rlang b{font-weight:600}
+.rchips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.rchips span{font-size:var(--fs-xs);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:1px 7px}
+.rskills{font-size:var(--fs-xs);color:var(--muted)}
+mark{background:var(--midbg);color:inherit;padding:0 1px}
+
+@media (max-width:760px){
+  html{scroll-padding-top:8px}
+  #bar{position:static}
+  #bar [data-f],#bar .sep{display:none}
+  #rank thead th{position:static}
+  .tablewrap{overflow-x:auto}
+  .who .sum{-webkit-line-clamp:2}
+  #rank .hm,#rank .links,#rank .togc,#rank th.covh{display:none}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile .h{display:none}
+  .ov{grid-template-columns:1fr}
+  .dhead{flex-wrap:wrap}.dtabs{width:100%}.dtabs [role=tab]{padding:6px 8px}.dtabs [role=tab] .muted{display:none}
+  .dhead .plink{margin-left:0;padding:var(--sp-1) 0 var(--sp-2);order:-1}
+  .rtext{padding:12px}
+  .who{min-width:0}
+  #q{width:100%}
+  #cnt{margin-left:0}
+  tr.det>td{padding:4px 12px 16px}
+  .legend>span{display:none}
+}
+@media print{
+  #bar,.tog,.pick,#copybox,.back{display:none!important}
+  body{background:#fff}
+  tr.det[hidden]{display:none}
+  .dhead{display:none}
+  tr.det [data-panel=o],tr.det [data-panel=e]{display:block!important;margin-top:var(--sp-3)}
+  tr.det [data-panel=r]{display:none!important}
+}
+</style>
+</head>
+<body><a class="skip" href="#rank">Перейти до рейтингу</a><main>
+
+
+
+
+
+
+
+<h1>Лонгліст: Python Backend Developer (Middle+/Senior), fintech</h1>
+<div class="muted small">Сформовано 20.11.2026 21:15 · оцінено кандидатів: 7</div>
+
+<section class="box mt-4" aria-label="Підсумок">
+  
+  <p class="verdict"><b>Дзвонити: 2.</b></p>
+  
+  <div class="tiles" role="group" aria-label="Фільтр за групою">
+  
+    <button type="button" class="tile g-confirmed" data-f="confirmed" aria-pressed="false" title="Показати лише цю групу">
+      <b>2</b><span class="pill">Дзвонити</span><span class="h">усе обовʼязкове підтверджено резюме</span></button>
+  
+    <button type="button" class="tile g-weak" data-f="weak" aria-pressed="false" title="Показати лише цю групу">
+      <b>2</b><span class="pill">Резерв</span><span class="h">обовʼязкова вимога виконана лише частково</span></button>
+  
+    <button type="button" class="tile g-failed" data-f="failed" aria-pressed="false" title="Показати лише цю групу">
+      <b>3</b><span class="pill">Не підходить</span><span class="h">обовʼязкова вимога або жорстка умова не виконана</span></button>
+  
+  </div>
+  
+  <details class="funnel small">
+    <summary>Звідки кандидати:
+      Djinni ? → 1 · LinkedIn ? → 2 · DOU ? → 1 · Robota.ua ? → 1 · Work.ua ? → 2</summary>
+    <table>
+      <thead><tr><th scope="col">Джерело</th><th scope="col" class="num">Знайдено</th><th scope="col" class="num">Видно без акаунта</th><th scope="col" class="num">Переглянуто</th><th scope="col" class="num">Відібрано</th><th scope="col" class="num">Оцінено</th></tr></thead>
+      <tbody>
+      
+      <tr><td>Djinni</td>
+        <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+        <td class="num">1</td></tr>
+      
+      <tr><td>LinkedIn</td>
+        <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+        <td class="num">2</td></tr>
+      
+      <tr><td>DOU</td>
+        <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+        <td class="num">1</td></tr>
+      
+      <tr><td>Robota.ua</td>
+        <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+        <td class="num">1</td></tr>
+      
+      <tr><td>Work.ua</td>
+        <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+        <td class="num">2</td></tr>
+      
+      </tbody>
+    </table>
+    <p class="muted m-0 mt-2">«Переглянуто» — скільки резюме відкрито на порталі; «≥» — частина запитів без точної цифри.</p>
+  </details>
+  
+</section>
+
+<details class="box">
+  <summary><b>Вакансія і як рахується оцінка</b></summary>
+  <div class="mt-3"><b>Рівень:</b> Middle+/Senior · <b>Локація/формат:</b> Київ (гібрид) або віддалено в межах України · <b>Бюджет:</b> до $4 500 net</div>
+  <p class="mt-2 mb-2">Розробка REST API платіжного сервісу (FastAPI + legacy Django), PostgreSQL, інтеграції з банками, фонові задачі, участь у code review.</p>
+  
+  <table class="mt-2">
+    <thead><tr><th scope="col">ID</th><th scope="col">Вимога</th><th scope="col">Тип</th><th scope="col" class="num">Вага</th></tr></thead><tbody>
+    
+    <tr><td>R1</td><td><span class="req-m">Комерційний досвід розробки…</span> — Комерційний досвід розробки на Python від 4 років</td>
+        <td>обовʼязково</td><td class="num">20</td></tr>
+    
+    <tr><td>R2</td><td><span class="req-m">Розробка REST API…</span> — Розробка REST API на Django/DRF або FastAPI</td>
+        <td>обовʼязково</td><td class="num">20</td></tr>
+    
+    <tr><td>R3</td><td><span class="req-m">PostgreSQL</span> — PostgreSQL: проєктування схем, оптимізація запитів</td>
+        <td>обовʼязково</td><td class="num">15</td></tr>
+    
+    <tr><td>R4</td><td><span class="req-m">Англійська не нижче…</span> — Англійська не нижче B1</td>
+        <td>обовʼязково</td><td class="num">10</td></tr>
+    
+    <tr><td>R5</td><td><span class="">Фонові задачі та…</span> — Фонові задачі та асинхронність (Celery, asyncio, черги)</td>
+        <td>бажано</td><td class="num">8</td></tr>
+    
+    <tr><td>R6</td><td><span class="">Досвід з AWS…</span> — Досвід з AWS або іншою хмарою</td>
+        <td>бажано</td><td class="num">7</td></tr>
+    
+    <tr><td>R7</td><td><span class="">Docker</span> — Docker, CI/CD</td>
+        <td>бажано</td><td class="num">6</td></tr>
+    
+    <tr><td>R8</td><td><span class="">Досвід у fintech…</span> — Досвід у fintech / платіжних інтеграціях</td>
+        <td>бажано</td><td class="num">9</td></tr>
+    
+    <tr><td>R9</td><td><span class="">Менторство</span> — Менторство, code review</td>
+        <td>бажано</td><td class="num">5</td></tr>
+    
+  </tbody></table>
+  
+  <div class="method mt-2">
+  <p class="m-0 mb-2">Кожну вимогу ШІ оцінює від 0 до 3 і підкріплює цитатою з резюме: 3 — повністю, 2 — переважно, 1 — частково, 0 — ні, «—» — у резюме про це нічого немає.</p>
+  <p class="m-0 mb-2"><b>Група визначається обовʼязковими вимогами:</b> усе підтверджено — «Дзвонити»; частини немає в резюме — «Уточнити дзвінком»; щось виконано лише частково — «Резерв»; щось не виконано — «Не підходить». Загальна порада ШІ групу не змінює. Якщо вона розходиться з групою, біля кандидата зʼявляється позначка «ШІ: сильніший» чи «ШІ: слабший». Усередині групи спершу йдуть ті, кого ШІ радить вище, далі — за нижньою межею збігу.</p>
+  <p class="m-0 mb-2"><b>Збіг показано діапазоном.</b> Нижня межа — якщо всього, чого немає в резюме, у кандидата немає, верхня — якщо все це є. Широкий діапазон означає, що резюме бідне.</p>
+  <p class="m-0">Жорсткі умови ваги не мають: невиконана умова відразу дає «Не підходить». Перерви в карʼєрі, вік, ВНЗ тощо на оцінку не впливають; дату народження й вік прибрано з тексту резюме до оцінки. Оцінки ШІ — первинний скринінг, рішення за рекрутером.</p>
+  </div>
+</details>
+
+<div id="bar" role="region" aria-label="Фільтри і відбір">
+  <label class="sr" for="q">Пошук за імʼям, посадою, містом або текстом резюме</label>
+  <input id="q" type="search" placeholder="Пошук: імʼя, посада, місто">
+  <label class="small chk"><input type="checkbox" id="qres"> і в тексті резюме</label>
+  <span class="sep" aria-hidden="true"></span>
+  <span role="group" aria-label="Група" style="display:contents">
+  <button type="button" data-f="all" aria-pressed="true">Усі (7)</button>
+  <button type="button" data-f="confirmed" aria-pressed="false">Дзвонити (2)</button><button type="button" data-f="weak" aria-pressed="false">Резерв (2)</button><button type="button" data-f="failed" aria-pressed="false">Не підходить (3)</button>
+  </span>
+  
+  <span class="sep" aria-hidden="true"></span>
+  <label class="sr" for="src">Джерело</label>
+  <select id="src" class="ctl">
+    <option value="">Усі джерела</option><option value="DOU">DOU</option><option value="Djinni">Djinni</option><option value="LinkedIn">LinkedIn</option><option value="Robota.ua">Robota.ua</option><option value="Work.ua">Work.ua</option>
+  </select>
+  
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" id="onlyPicked" aria-pressed="false">★ Відібрані</button>
+  <span id="cnt" class="sr" aria-live="polite"></span>
+  <button type="button" id="copyBtn" title="Скопіювати список відібраних з питаннями для дзвінка">Скопіювати (0)</button>
+</div>
+<div id="copybox"><p class="small m-0 mb-2">Не вдалося скопіювати автоматично. Виділіть текст нижче і натисніть Ctrl+C.</p><textarea readonly aria-label="Список відібраних"></textarea></div>
+
+<div class="legend" aria-label="Як читати колонки вимог">
+  <span><span class="hm s-hi tc">3</span>повністю</span>
+  <span><span class="hm s-md tc">2</span>переважно</span>
+  <span><span class="hm s-lo tc">1</span>частково · <span class="hm s-lo tc">0</span>ні</span>
+  <span><span class="hm s-na tc">—</span>немає в резюме</span>
+  <span>Повна назва вимоги — при наведенні на колонку. Клік по рядку відкриває деталі.</span>
+  <button type="button" id="expandAll">Розгорнути всі</button>
+</div>
+
+<div class="tablewrap">
+<table id="rank">
+<caption class="sr">Рейтинг кандидатів, згрупований за рішенням</caption>
+<thead><tr>
+  <th scope="col" class="pick"><span class="sr">Відібрати</span><span aria-hidden="true">★</span></th>
+  <th scope="col" class="idx">#</th>
+  <th scope="col">Кандидат</th>
+  <th scope="col" class="num">Збіг</th>
+  
+  <th scope="col" class="hm must" title="R1. Комерційний досвід розробки на Python від 4 років">Комерційний досвід розробки…</th><th scope="col" class="hm must" title="R2. Розробка REST API на Django/DRF або FastAPI">Розробка REST API…</th><th scope="col" class="hm must" title="R3. PostgreSQL: проєктування схем, оптимізація запитів">PostgreSQL</th><th scope="col" class="hm must" title="R4. Англійська не нижче B1">Англійська не нижче…</th><th scope="col" class="hm" title="R5. Фонові задачі та асинхронність (Celery, asyncio, черги)">Фонові задачі та…</th><th scope="col" class="hm" title="R6. Досвід з AWS або іншою хмарою">Досвід з AWS…</th><th scope="col" class="hm" title="R7. Docker, CI/CD">Docker</th><th scope="col" class="hm" title="R8. Досвід у fintech / платіжних інтеграціях">Досвід у fintech…</th><th scope="col" class="hm" title="R9. Менторство, code review">Менторство</th>
+  <th scope="col" class="links">Профіль</th>
+  <th scope="col" class="togc"><span class="sr">Деталі</span></th>
+</tr></thead>
+
+
+
+
+<tbody data-sec="confirmed">
+<tr class="grp g-confirmed"><th colspan="15" scope="colgroup">Дзвонити · 2<span class="small">усе обовʼязкове підтверджено резюме</span></th></tr>
+
+<tr class="cand g-confirmed" id="c1" data-g="confirmed" data-src="Djinni" data-s="олена коваль (тест) senior python developer київ djinni" data-id="8de83c2dd1ba">
+  <td class="pick"><input type="checkbox" class="pk" aria-label="Відібрати: Олена Коваль (тест), Senior Python Developer"
+    data-id="8de83c2dd1ba" data-name="Олена Коваль (тест)" data-title="Senior Python Developer" data-loc="Київ" data-sal="$4 200"
+    data-url="https://example.com/resume/olena-koval" data-pct="100%" data-g="Дзвонити" data-q="Чому зараз розглядаєте зміну роботи після ~4 років у PayFlow? | Розкажіть про найскладнішу інтеграцію з банком: що йшло не так і як вирішили? | Чи працювали з asyncio у продакшені, чи лише Celery? | Які очікування щодо формату: гібрид у Києві влаштовує?"></td>
+  <td class="idx num">1</td>
+  <td class="who">
+    <a class="nm" href="#c1" data-open>Олена Коваль (тест)</a>
+    
+    <div class="meta">Senior Python Developer · Київ · 8 р. · $4 200</div>
+    <div></div>
+    <div class="sum">Майже ідеальний збіг: 8 років Python, зараз робить саме платіжний API на FastAPI з інтеграціями банків, має вимірювані результати в оптимізації PostgreSQL. Очікування ($4 200) вкладаються в бюджет.</div>
+  </td>
+  <td><span class="pct">100%</span><div class="cov" title="Яка частка вимог (за вагою) взагалі згадана в резюме">повнота 100%</div></td>
+  
+  <td class="hm s-hi"><span class="sr">Комерційний досвід розробки…: </span>3</td><td class="hm s-hi"><span class="sr">Розробка REST API…: </span>3</td><td class="hm s-hi"><span class="sr">PostgreSQL: </span>3</td><td class="hm s-hi"><span class="sr">Англійська не нижче…: </span>3</td><td class="hm s-hi"><span class="sr">Фонові задачі та…: </span>3</td><td class="hm s-hi"><span class="sr">Досвід з AWS…: </span>3</td><td class="hm s-hi"><span class="sr">Docker: </span>3</td><td class="hm s-hi"><span class="sr">Досвід у fintech…: </span>3</td><td class="hm s-hi"><span class="sr">Менторство: </span>3</td>
+  <td class="links"><a href="https://example.com/resume/olena-koval" target="_blank" rel="noopener">Djinni<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a><a href="#r1" data-tab="r" data-row="1">Резюме</a></td>
+  <td class="togc"><button type="button" class="tog" aria-expanded="false" aria-controls="d1">Деталі</button></td>
+</tr>
+<tr class="det g-confirmed" id="d1" data-g="confirmed" hidden><td colspan="15">
+  
+  <div class="dhead"><div class="dtabs" role="tablist" aria-label="Деталі кандидата">
+    <button type="button" role="tab" id="to1" aria-controls="o1" aria-selected="true" data-tab="o" data-row="1">Огляд і питання</button>
+    <button type="button" role="tab" id="te1" aria-controls="e1" aria-selected="false" tabindex="-1" data-tab="e" data-row="1">Оцінка з цитатами</button>
+    <button type="button" role="tab" id="tr1" aria-controls="r1" aria-selected="false" tabindex="-1" data-tab="r" data-row="1">Повне резюме <span class="muted">· 120 слів</span></button>
+  </div>
+    <a class="plink" href="https://example.com/resume/olena-koval" target="_blank" rel="noopener">Профіль на Djinni<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>
+  </div>
+  <div role="tabpanel" id="o1" aria-labelledby="to1" data-panel="o">
+    <div class="ov">
+      <div>
+        <p class="lead">Майже ідеальний збіг: 8 років Python, зараз робить саме платіжний API на FastAPI з інтеграціями банків, має вимірювані результати в оптимізації PostgreSQL. Очікування ($4 200) вкладаються в бюджет.</p>
+        <ul class="flags">
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        </ul>
+        <div class="sw">
+          <div><h3>Сильні сторони</h3><ul><li>Профільний fintech-досвід: платежі, інтеграції з банками через ISO 8583</li><li>Конкретні результати з оптимізації PostgreSQL</li><li>Повний стек вакансії: FastAPI + Django, Celery, AWS, Docker</li><li>Менторство та code review</li></ul></div>
+          <div><h3>Слабкі сторони</h3><ul><li>Досвід asyncio явно не описаний</li><li>На поточному місці ~4 роки — може бути складніше переманити</li></ul></div>
+          <div><h3>Суперечності та ризики</h3><span class="muted small">Не виявлено</span></div>
+        </div>
+      </div>
+      <div class="calls"><h3>Питання для першого дзвінка</h3><ol><li>Чому зараз розглядаєте зміну роботи після ~4 років у PayFlow?</li><li>Розкажіть про найскладнішу інтеграцію з банком: що йшло не так і як вирішили?</li><li>Чи працювали з asyncio у продакшені, чи лише Celery?</li><li>Які очікування щодо формату: гібрид у Києві влаштовує?</li></ol></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="e1" aria-labelledby="te1" data-panel="e" hidden>
+    <table class="evid">
+    
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">Комерційний досвід розробки…</span> <span class="small muted">(R1, обовʼязково)</span><div class="small muted">8 років комерційного досвіду: фріланс 2018–2019, RetailSoft 2019–2022, PayFlow 2022 – дотепер.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">Розробка REST API…</span> <span class="small muted">(R2, обовʼязково)</span><div class="small muted">FastAPI у PayFlow (платіжний API, ~2 млн транзакцій/міс), Django/DRF у RetailSoft.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">PostgreSQL</span> <span class="small muted">(R3, обовʼязково)</span><div class="small muted">Оптимізація запитів PostgreSQL з конкретним результатом (40 с → 2 с), індекси, партиціювання.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">Англійська не нижче…</span> <span class="small muted">(R4, обовʼязково)</span><div class="small muted">B2, щоденні дзвінки з партнерами з ЄС.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Фонові задачі та…</span> <span class="small muted">(R5, бажано)</span><div class="small muted">Celery + RabbitMQ для фонових задач; asyncio прямо не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Досвід з AWS…</span> <span class="small muted">(R6, бажано)</span><div class="small muted">AWS: ECS, RDS, S3, Lambda.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Docker</span> <span class="small muted">(R7, бажано)</span><div class="small muted">Docker, GitLab CI.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Досвід у fintech…</span> <span class="small muted">(R8, бажано)</span><div class="small muted">Fintech із 2022 року, інтеграції з 5 банками-еквайєрами (ISO 8583, REST).</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Менторство</span> <span class="small muted">(R9, бажано)</span><div class="small muted">Менторить двох middle-розробників, веде code review.</div></td></tr>
+    
+    </table>
+    <div class="dmeta">Київ · очікування $4 200 · впевненість ШІ: висока</div>
+  </div>
+  <div role="tabpanel" id="r1" aria-labelledby="tr1" data-panel="r" hidden>
+    <div class="rtext"><p>Senior Python Developer, 8 років комерційного досвіду.</p>
+<div class="gap"></div>
+<h5 class="rsec">Досвід</h5>
+<ul>
+<li>2022 – дотепер, PayFlow (fintech), Senior Python Developer. Розробка REST API на FastAPI для обробки платежів (~2 млн транзакцій/міс). Інтеграції з 5 банками-еквайєрами через ISO 8583 та REST. Оптимізувала критичні запити PostgreSQL: час звітів скоротився з 40 с до 2 с (індекси, партиціювання). Celery + RabbitMQ для фонових задач. Менторю двох middle-розробників, веду code review.</li>
+<li>2019 – 2022, RetailSoft, Python Developer. Django/DRF, PostgreSQL, міграція з монолітом на мікросервіси, Docker, GitLab CI.</li>
+<li>2018 – 2019, Upwork-фріланс, Python/Django сайти.</li>
+</ul>
+<div class="gap"></div>
+<p>Навички: Python, FastAPI, Django/DRF, PostgreSQL, Redis, Celery, RabbitMQ, AWS (ECS, RDS, S3, Lambda), Docker, GitLab CI, pytest.</p>
+<p>Англійська: Upper-Intermediate (B2), щоденні дзвінки з партнерами з ЄС.</p>
+<p>Освіта: КПІ, прикладна математика, 2018.</p></div>
+    <p class="small muted m-0 mt-2">Збережена копія з порталу без контактів, віку й дати народження.</p>
+  </div>
+  <a href="#rank" class="back" data-close="1">↑ Згорнути</a>
+</td></tr>
+
+
+
+<tr class="cand g-confirmed" id="c2" data-g="confirmed" data-src="LinkedIn" data-s="наталія кравець (тест) lead python developer київ linkedin" data-id="f2a1de66a392">
+  <td class="pick"><input type="checkbox" class="pk" aria-label="Відібрати: Наталія Кравець (тест), Lead Python Developer"
+    data-id="f2a1de66a392" data-name="Наталія Кравець (тест)" data-title="Lead Python Developer" data-loc="Київ" data-sal="$6 000"
+    data-url="https://example.com/resume/nataliia-kravets" data-pct="100%" data-g="Дзвонити" data-q="Очікування від $6 000: чи є гнучкість, і що, крім грошей, важливо в пропозиції? | Чому розглядаєте перехід з Lead-ролі на позицію розробника? | Що мотивує піти з GlobalPay?"></td>
+  <td class="idx num">2</td>
+  <td class="who">
+    <a class="nm" href="#c2" data-open>Наталія Кравець (тест)</a>
+    
+    <div class="meta">Lead Python Developer · Київ · 11 р. · <span class="over">$6 000</span></div>
+    <div><span class="tag t-bad">понад бюджет</span></div>
+    <div class="sum">Технічно найсильніша кандидатка: повне покриття вимог і лідерський досвід у платіжній компанії. Ключовий ризик — очікування від $6 000 при бюджеті до $4 500 і рівень Lead, вищий за посаду.</div>
+  </td>
+  <td><span class="pct">100%</span><div class="cov" title="Яка частка вимог (за вагою) взагалі згадана в резюме">повнота 100%</div></td>
+  
+  <td class="hm s-hi"><span class="sr">Комерційний досвід розробки…: </span>3</td><td class="hm s-hi"><span class="sr">Розробка REST API…: </span>3</td><td class="hm s-hi"><span class="sr">PostgreSQL: </span>3</td><td class="hm s-hi"><span class="sr">Англійська не нижче…: </span>3</td><td class="hm s-hi"><span class="sr">Фонові задачі та…: </span>3</td><td class="hm s-hi"><span class="sr">Досвід з AWS…: </span>3</td><td class="hm s-hi"><span class="sr">Docker: </span>3</td><td class="hm s-hi"><span class="sr">Досвід у fintech…: </span>3</td><td class="hm s-hi"><span class="sr">Менторство: </span>3</td>
+  <td class="links"><a href="https://example.com/resume/nataliia-kravets" target="_blank" rel="noopener">LinkedIn<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a><a href="#r2" data-tab="r" data-row="2">Резюме</a></td>
+  <td class="togc"><button type="button" class="tog" aria-expanded="false" aria-controls="d2">Деталі</button></td>
+</tr>
+<tr class="det g-confirmed" id="d2" data-g="confirmed" hidden><td colspan="15">
+  
+  <div class="dhead"><div class="dtabs" role="tablist" aria-label="Деталі кандидата">
+    <button type="button" role="tab" id="to2" aria-controls="o2" aria-selected="true" data-tab="o" data-row="2">Огляд і питання</button>
+    <button type="button" role="tab" id="te2" aria-controls="e2" aria-selected="false" tabindex="-1" data-tab="e" data-row="2">Оцінка з цитатами</button>
+    <button type="button" role="tab" id="tr2" aria-controls="r2" aria-selected="false" tabindex="-1" data-tab="r" data-row="2">Повне резюме <span class="muted">· 61 слів</span></button>
+  </div>
+    <a class="plink" href="https://example.com/resume/nataliia-kravets" target="_blank" rel="noopener">Профіль на LinkedIn<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>
+  </div>
+  <div role="tabpanel" id="o2" aria-labelledby="to2" data-panel="o">
+    <div class="ov">
+      <div>
+        <p class="lead">Технічно найсильніша кандидатка: повне покриття вимог і лідерський досвід у платіжній компанії. Ключовий ризик — очікування від $6 000 при бюджеті до $4 500 і рівень Lead, вищий за посаду.</p>
+        <ul class="flags">
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        </ul>
+        <div class="sw">
+          <div><h3>Сильні сторони</h3><ul><li>Повне покриття стеку і домену (PSP, банки)</li><li>Лідерство команди з 7 інженерів</li><li>Англійська C1, публічні виступи</li></ul></div>
+          <div><h3>Слабкі сторони</h3><ul><li>Очікування від $6 000 — на третину вище бюджету</li><li>Overqualified для Middle+/Senior: ризик втрати мотивації</li></ul></div>
+          <div><h3>Суперечності та ризики</h3><span class="muted small">Не виявлено</span></div>
+        </div>
+      </div>
+      <div class="calls"><h3>Питання для першого дзвінка</h3><ol><li>Очікування від $6 000: чи є гнучкість, і що, крім грошей, важливо в пропозиції?</li><li>Чому розглядаєте перехід з Lead-ролі на позицію розробника?</li><li>Що мотивує піти з GlobalPay?</li></ol></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="e2" aria-labelledby="te2" data-panel="e" hidden>
+    <table class="evid">
+    
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">Комерційний досвід розробки…</span> <span class="small muted">(R1, обовʼязково)</span><div class="small muted">11 років backend-розробки на Python.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">Розробка REST API…</span> <span class="small muted">(R2, обовʼязково)</span><div class="small muted">FastAPI у GlobalPay, Django/DRF у Ciklum.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">PostgreSQL</span> <span class="small muted">(R3, обовʼязково)</span><div class="small muted">PostgreSQL: шардинг, оптимізація.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">Англійська не нижче…</span> <span class="small muted">(R4, обовʼязково)</span><div class="small muted">C1, віддалена робота на нідерландську компанію, виступ на PyCon UA.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Фонові задачі та…</span> <span class="small muted">(R5, бажано)</span><div class="small muted">Celery, asyncio.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Досвід з AWS…</span> <span class="small muted">(R6, бажано)</span><div class="small muted">AWS, Kubernetes.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Docker</span> <span class="small muted">(R7, бажано)</span><div class="small muted">Docker, Jenkins, Kubernetes.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Досвід у fintech…</span> <span class="small muted">(R8, бажано)</span><div class="small muted">Lead у GlobalPay: інтеграції з PSP (Adyen, Stripe) та банками.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Менторство</span> <span class="small muted">(R9, бажано)</span><div class="small muted">Керує командою з 7 інженерів.</div></td></tr>
+    
+    </table>
+    <div class="dmeta">Київ · очікування $6 000 (понад бюджет) · впевненість ШІ: висока</div>
+  </div>
+  <div role="tabpanel" id="r2" aria-labelledby="tr2" data-panel="r" hidden>
+    <div class="rtext"><p>Lead Python Developer, 11 років у backend-розробці.</p>
+<div class="gap"></div>
+<ul>
+<li>2021 – дотепер, GlobalPay (Нідерланди, віддалено), Lead Python Developer. Команда з 7 інженерів. FastAPI, PostgreSQL (шардинг, оптимізація), Celery, asyncio, AWS, Kubernetes. Інтеграції з PSP (Adyen, Stripe) та банками.</li>
+<li>2017 – 2021, Ciklum, Senior Python Developer. Django/DRF, PostgreSQL, Docker, Jenkins.</li>
+<li>2015 – 2017, стартап, Python Developer.</li>
+</ul>
+<div class="gap"></div>
+<p>Англійська: C1. Виступала на PyCon UA.</p>
+<p>Очікування: від $6 000.</p></div>
+    <p class="small muted m-0 mt-2">Збережена копія з порталу без контактів, віку й дати народження.</p>
+  </div>
+  <a href="#rank" class="back" data-close="2">↑ Згорнути</a>
+</td></tr>
+
+
+</tbody>
+<tbody data-sec="weak">
+<tr class="grp g-weak"><th colspan="15" scope="colgroup">Резерв · 2<span class="small">обовʼязкова вимога виконана лише частково</span></th></tr>
+
+<tr class="cand g-weak" id="c3" data-g="weak" data-src="DOU" data-s="тарас ткаченко (тест) data engineer (python) віддалено, україна dou" data-id="96649bc78bd9">
+  <td class="pick"><input type="checkbox" class="pk" aria-label="Відібрати: Тарас Ткаченко (тест), Data Engineer (Python)"
+    data-id="96649bc78bd9" data-name="Тарас Ткаченко (тест)" data-title="Data Engineer (Python)" data-loc="Віддалено" data-sal="$4 000"
+    data-url="https://example.com/resume/taras-tkachenko" data-pct="71–76%" data-g="Резерв" data-q="Що саме робить ваш внутрішній API на FastAPI: скільки ендпоінтів, авторизація, тести? | Чи цікаво вам повернутися з data engineering у backend-розробку продукту? | Розкажіть про задачі звірки транзакцій з банками: формати, обсяги, помилки. | Оцініть свою розмовну англійську: чи вели дзвінки із зарубіжними партнерами?"></td>
+  <td class="idx num">3</td>
+  <td class="who">
+    <a class="nm" href="#c3" data-open>Тарас Ткаченко (тест)</a>
+    
+    <div class="meta">Data Engineer (Python) · Віддалено · 7 р. · $4 000</div>
+    <div></div>
+    <div class="sum">Досвідчений Python-інженер із сильним PostgreSQL, AWS і досвідом звірки банківських транзакцій, але останні роки — data engineering. Розробка REST API — найслабше місце.</div>
+  </td>
+  <td><span class="pct">71–76%</span><div class="cov" title="Яка частка вимог (за вагою) взагалі згадана в резюме">повнота 95%</div></td>
+  
+  <td class="hm s-hi"><span class="sr">Комерційний досвід розробки…: </span>3</td><td class="hm s-lo"><span class="sr">Розробка REST API…: </span>1</td><td class="hm s-hi"><span class="sr">PostgreSQL: </span>3</td><td class="hm s-md"><span class="sr">Англійська не нижче…: </span>2</td><td class="hm s-md"><span class="sr">Фонові задачі та…: </span>2</td><td class="hm s-hi"><span class="sr">Досвід з AWS…: </span>3</td><td class="hm s-md"><span class="sr">Docker: </span>2</td><td class="hm s-md"><span class="sr">Досвід у fintech…: </span>2</td><td class="hm s-na"><span class="sr">Менторство: </span>—</td>
+  <td class="links"><a href="https://example.com/resume/taras-tkachenko" target="_blank" rel="noopener">DOU<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a><a href="#r3" data-tab="r" data-row="3">Резюме</a></td>
+  <td class="togc"><button type="button" class="tog" aria-expanded="false" aria-controls="d3">Деталі</button></td>
+</tr>
+<tr class="det g-weak" id="d3" data-g="weak" hidden><td colspan="15">
+  
+  <div class="dhead"><div class="dtabs" role="tablist" aria-label="Деталі кандидата">
+    <button type="button" role="tab" id="to3" aria-controls="o3" aria-selected="true" data-tab="o" data-row="3">Огляд і питання</button>
+    <button type="button" role="tab" id="te3" aria-controls="e3" aria-selected="false" tabindex="-1" data-tab="e" data-row="3">Оцінка з цитатами</button>
+    <button type="button" role="tab" id="tr3" aria-controls="r3" aria-selected="false" tabindex="-1" data-tab="r" data-row="3">Повне резюме <span class="muted">· 72 слів</span></button>
+  </div>
+    <a class="plink" href="https://example.com/resume/taras-tkachenko" target="_blank" rel="noopener">Профіль на DOU<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>
+  </div>
+  <div role="tabpanel" id="o3" aria-labelledby="to3" data-panel="o">
+    <div class="ov">
+      <div>
+        <p class="lead">Досвідчений Python-інженер із сильним PostgreSQL, AWS і досвідом звірки банківських транзакцій, але останні роки — data engineering. Розробка REST API — найслабше місце.</p>
+        <ul class="flags">
+        
+        
+        <li class="f-warn"><b>Лише частково:</b> Розробка REST API…</li>
+        
+        
+        
+        
+        
+        
+        </ul>
+        <div class="sw">
+          <div><h3>Сильні сторони</h3><ul><li>7 років Python</li><li>Сильна робота з SQL та оптимізація запитів</li><li>AWS, Docker, CI/CD</li><li>Досвід звірки транзакцій з банками</li></ul></div>
+          <div><h3>Слабкі сторони</h3><ul><li>Мало досвіду в розробці REST API</li><li>Англійська на межі вимоги (B1)</li><li>Немає досвіду менторства</li></ul></div>
+          <div><h3>Суперечності та ризики</h3><span class="muted small">Не виявлено</span></div>
+        </div>
+      </div>
+      <div class="calls"><h3>Питання для першого дзвінка</h3><ol><li>Що саме робить ваш внутрішній API на FastAPI: скільки ендпоінтів, авторизація, тести?</li><li>Чи цікаво вам повернутися з data engineering у backend-розробку продукту?</li><li>Розкажіть про задачі звірки транзакцій з банками: формати, обсяги, помилки.</li><li>Оцініть свою розмовну англійську: чи вели дзвінки із зарубіжними партнерами?</li></ol></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="e3" aria-labelledby="te3" data-panel="e" hidden>
+    <table class="evid">
+    
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">Комерційний досвід розробки…</span> <span class="small muted">(R1, обовʼязково)</span><div class="small muted">7 років з Python (2019 – дотепер), але останні 5 — у data engineering, а не backend.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">Розробка REST API…</span> <span class="small muted">(R2, обовʼязково)</span><div class="small muted">Лише невеликий внутрішній API на FastAPI (сам пише «базово»).</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">PostgreSQL</span> <span class="small muted">(R3, обовʼязково)</span><div class="small muted">PostgreSQL та Redshift, оптимізація важких аналітичних запитів.</div></td></tr>
+    
+    <tr><td class="hm s-md">2</td>
+        <td><span class="req-m">Англійська не нижче…</span> <span class="small muted">(R4, обовʼязково)</span><div class="small muted">Intermediate (B1) — на межі вимоги.</div></td></tr>
+    
+    <tr><td class="hm s-md">2</td>
+        <td><span class="">Фонові задачі та…</span> <span class="small muted">(R5, бажано)</span><div class="small muted">Celery-задачі у «ФінАналітиці», оркестрація Airflow.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Досвід з AWS…</span> <span class="small muted">(R6, бажано)</span><div class="small muted">AWS: S3, Glue, Redshift.</div></td></tr>
+    
+    <tr><td class="hm s-md">2</td>
+        <td><span class="">Docker</span> <span class="small muted">(R7, бажано)</span><div class="small muted">Docker, GitHub Actions.</div></td></tr>
+    
+    <tr><td class="hm s-md">2</td>
+        <td><span class="">Досвід у fintech…</span> <span class="small muted">(R8, бажано)</span><div class="small muted">Звірка транзакцій з банками (2019–2021), страхові дані.</div></td></tr>
+    
+    <tr><td class="hm s-na">—</td>
+        <td><span class="">Менторство</span> <span class="small muted">(R9, бажано)</span><div class="small muted">У резюме не згадано.</div></td></tr>
+    
+    </table>
+    <div class="dmeta">Віддалено, Україна · очікування $4 000 · впевненість ШІ: висока</div>
+  </div>
+  <div role="tabpanel" id="r3" aria-labelledby="tr3" data-panel="r" hidden>
+    <div class="rtext"><p>Data Engineer, 7 років досвіду з Python.</p>
+<div class="gap"></div>
+<ul>
+<li>2021 – дотепер, InsureData, Data Engineer. ETL-конвеєри на Python + Airflow, сховище на PostgreSQL та Redshift, оптимізація важких аналітичних запитів, AWS (S3, Glue, Redshift). Невеликий внутрішній API на FastAPI для видачі звітів.</li>
+<li>2019 – 2021, «ФінАналітика» (партнер банків), Python Developer. Скрипти звірки транзакцій з банками, Celery-задачі, PostgreSQL.</li>
+</ul>
+<div class="gap"></div>
+<p>Навички: Python, Pandas, Airflow, Spark, PostgreSQL, Redshift, FastAPI (базово), Docker, GitHub Actions, AWS.</p>
+<p>Англійська: Intermediate (B1).</p>
+<p>Освіта: ХНУРЕ, 2019.</p></div>
+    <p class="small muted m-0 mt-2">Збережена копія з порталу без контактів, віку й дати народження.</p>
+  </div>
+  <a href="#rank" class="back" data-close="3">↑ Згорнути</a>
+</td></tr>
+
+
+
+<tr class="cand g-weak" id="c4" data-g="weak" data-src="LinkedIn" data-s="максим бондар (тест) senior python engineer київ linkedin" data-id="60cbe50ef8cf">
+  <td class="pick"><input type="checkbox" class="pk" aria-label="Відібрати: Максим Бондар (тест), Senior Python Engineer"
+    data-id="60cbe50ef8cf" data-name="Максим Бондар (тест)" data-title="Senior Python Engineer" data-loc="Київ" data-sal="$4 500"
+    data-url="https://example.com/resume/maksym-bondar" data-pct="45–50%" data-g="Резерв" data-q="Як ви рахуєте «5+ років» — що було до 09.2023? | Чому періоди в ShopNow і CryptoPay перетинаються на 3 місяці? | Яку саме роль ви мали в архітектурі платіжного шлюзу CryptoPay, хто ще був у команді? | Опишіть конкретну задачу з оптимізації PostgreSQL, яку ви розв'язували. | Де саме ви використовували AWS, GCP та Azure?"></td>
+  <td class="idx num">4</td>
+  <td class="who">
+    <a class="nm" href="#c4" data-open>Максим Бондар (тест)</a>
+    
+    <div class="meta">Senior Python Engineer · Київ · 5 р. · $4 500</div>
+    <div></div>
+    <div class="sum">Резюме з релевантним стеком (FastAPI, Django, платіжний шлюз), але заявлений рівень не підтверджується історією роботи: фактично ~3 роки досвіду, з них частина Junior. Багато навичок без прикладів.</div>
+  </td>
+  <td><span class="pct">45–50%</span><div class="cov" title="Яка частка вимог (за вагою) взагалі згадана в резюме">повнота 95%</div></td>
+  
+  <td class="hm s-lo"><span class="sr">Комерційний досвід розробки…: </span>1</td><td class="hm s-md"><span class="sr">Розробка REST API…: </span>2</td><td class="hm s-lo"><span class="sr">PostgreSQL: </span>1</td><td class="hm s-md"><span class="sr">Англійська не нижче…: </span>2</td><td class="hm s-lo"><span class="sr">Фонові задачі та…: </span>1</td><td class="hm s-lo"><span class="sr">Досвід з AWS…: </span>1</td><td class="hm s-lo"><span class="sr">Docker: </span>1</td><td class="hm s-md"><span class="sr">Досвід у fintech…: </span>2</td><td class="hm s-na"><span class="sr">Менторство: </span>—</td>
+  <td class="links"><a href="https://example.com/resume/maksym-bondar" target="_blank" rel="noopener">LinkedIn<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a><a href="#r4" data-tab="r" data-row="4">Резюме</a></td>
+  <td class="togc"><button type="button" class="tog" aria-expanded="false" aria-controls="d4">Деталі</button></td>
+</tr>
+<tr class="det g-weak" id="d4" data-g="weak" hidden><td colspan="15">
+  
+  <div class="dhead"><div class="dtabs" role="tablist" aria-label="Деталі кандидата">
+    <button type="button" role="tab" id="to4" aria-controls="o4" aria-selected="true" data-tab="o" data-row="4">Огляд і питання</button>
+    <button type="button" role="tab" id="te4" aria-controls="e4" aria-selected="false" tabindex="-1" data-tab="e" data-row="4">Оцінка з цитатами</button>
+    <button type="button" role="tab" id="tr4" aria-controls="r4" aria-selected="false" tabindex="-1" data-tab="r" data-row="4">Повне резюме <span class="muted">· 70 слів</span></button>
+  </div>
+    <a class="plink" href="https://example.com/resume/maksym-bondar" target="_blank" rel="noopener">Профіль на LinkedIn<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>
+  </div>
+  <div role="tabpanel" id="o4" aria-labelledby="to4" data-panel="o">
+    <div class="ov">
+      <div>
+        <p class="lead">Резюме з релевантним стеком (FastAPI, Django, платіжний шлюз), але заявлений рівень не підтверджується історією роботи: фактично ~3 роки досвіду, з них частина Junior. Багато навичок без прикладів.</p>
+        <ul class="flags">
+        
+        
+        <li class="f-warn"><b>Лише частково:</b> Комерційний досвід розробки…; PostgreSQL</li>
+        
+        
+        
+        
+        
+        
+        </ul>
+        <div class="sw">
+          <div><h3>Сильні сторони</h3><ul><li>Релевантний стек FastAPI/Django</li><li>Досвід із платіжним шлюзом (крипто)</li><li>Заявлена вільна англійська</li></ul></div>
+          <div><h3>Слабкі сторони</h3><ul><li>Фактичний стаж менший за вимогу 4 роки</li><li>PostgreSQL без деталей</li><li>Немає менторства / code review</li></ul></div>
+          <div><h3>Суперечності та ризики</h3><ul><li>Заявлено «5+ років», а за датами — ~3 роки (з 09.2023) і освіта завершена у 2023</li><li>Перетин дат: ShopNow до 03.2025, а CryptoPay з 01.2025</li><li>Посада Senior і «спроєктував архітектуру платіжного шлюзу» після ~1,5 року досвіду</li><li>Дуже широкий список технологій (3 хмари, ML, Go, Rust) без підтвердження в досвіді</li></ul></div>
+        </div>
+      </div>
+      <div class="calls"><h3>Питання для першого дзвінка</h3><ol><li>Як ви рахуєте «5+ років» — що було до 09.2023?</li><li>Чому періоди в ShopNow і CryptoPay перетинаються на 3 місяці?</li><li>Яку саме роль ви мали в архітектурі платіжного шлюзу CryptoPay, хто ще був у команді?</li><li>Опишіть конкретну задачу з оптимізації PostgreSQL, яку ви розв'язували.</li><li>Де саме ви використовували AWS, GCP та Azure?</li></ol></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="e4" aria-labelledby="te4" data-panel="e" hidden>
+    <table class="evid">
+    
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">Комерційний досвід розробки…</span> <span class="small muted">(R1, обовʼязково)</span><div class="small muted">За історією роботи — з 09.2023, тобто ~3 роки, з них ~9 міс. Junior; заявлено «5+ років».</div></td></tr>
+    
+    <tr><td class="hm s-md">2</td>
+        <td><span class="req-m">Розробка REST API…</span> <span class="small muted">(R2, обовʼязково)</span><div class="small muted">FastAPI у CryptoPay, Django REST API у ShopNow; деталей реалізації небагато.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">PostgreSQL</span> <span class="small muted">(R3, обовʼязково)</span><div class="small muted">PostgreSQL у списку стеку CryptoPay; проєктування схем чи оптимізацію не описано.</div></td></tr>
+    
+    <tr><td class="hm s-md">2</td>
+        <td><span class="req-m">Англійська не нижче…</span> <span class="small muted">(R4, обовʼязково)</span><div class="small muted">Заявлено Fluent, без підтвердження (сертифікат, міжнародні проєкти).</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="">Фонові задачі та…</span> <span class="small muted">(R5, бажано)</span><div class="small muted">Kafka у списку навичок без контексту використання.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="">Досвід з AWS…</span> <span class="small muted">(R6, бажано)</span><div class="small muted">AWS, GCP, Azure у навичках, без жодного прикладу з досвіду роботи.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="">Docker</span> <span class="small muted">(R7, бажано)</span><div class="small muted">Kubernetes у CryptoPay; Docker та CI/CD прямо не згадані.</div></td></tr>
+    
+    <tr><td class="hm s-md">2</td>
+        <td><span class="">Досвід у fintech…</span> <span class="small muted">(R8, бажано)</span><div class="small muted">Платіжний шлюз у CryptoPay (криптоплатежі).</div></td></tr>
+    
+    <tr><td class="hm s-na">—</td>
+        <td><span class="">Менторство</span> <span class="small muted">(R9, бажано)</span><div class="small muted">У резюме не згадано.</div></td></tr>
+    
+    </table>
+    <div class="dmeta">Київ · очікування $4 500 · впевненість ШІ: середня</div>
+  </div>
+  <div role="tabpanel" id="r4" aria-labelledby="tr4" data-panel="r" hidden>
+    <div class="rtext"><p>Senior Python Engineer, 5+ років досвіду, експерт у високонавантажених системах.</p>
+<div class="gap"></div>
+<h5 class="rsec">Досвід</h5>
+<ul>
+<li>01.2025 – дотепер, CryptoPay, Senior Python Engineer. FastAPI, PostgreSQL, Kubernetes. Спроєктував архітектуру платіжного шлюзу.</li>
+<li>06.2024 – 03.2025, ShopNow, Python Developer. Django, REST API.</li>
+<li>09.2023 – 05.2024, AdTech Lab, Junior Python Developer. Скрипти та API.</li>
+</ul>
+<div class="gap"></div>
+<p>Навички: Python, Django, FastAPI, PostgreSQL, MongoDB, Redis, Kubernetes, Terraform, AWS, GCP, Azure, Kafka, ML, Go, Rust.</p>
+<p>Англійська: Fluent.</p>
+<p>Освіта: КНУ ім. Шевченка, 2023.</p></div>
+    <p class="small muted m-0 mt-2">Збережена копія з порталу без контактів, віку й дати народження.</p>
+  </div>
+  <a href="#rank" class="back" data-close="4">↑ Згорнути</a>
+</td></tr>
+
+
+</tbody>
+<tbody data-sec="failed">
+<tr class="grp g-failed"><th colspan="15" scope="colgroup">Не підходить · 3<span class="small">обовʼязкова вимога або жорстка умова не виконана</span></th></tr>
+
+<tr class="cand g-failed" id="c5" data-g="failed" data-src="Robota.ua" data-s="ірина шевчук (тест) java developer дніпро robota.ua" data-id="83481b1f720b">
+  <td class="pick"><input type="checkbox" class="pk" aria-label="Відібрати: Ірина Шевчук (тест), Java Developer"
+    data-id="83481b1f720b" data-name="Ірина Шевчук (тест)" data-title="Java Developer" data-loc="Дніпро" data-sal="$4 800"
+    data-url="https://example.com/resume/iryna-shevchuk" data-pct="57%" data-g="Не підходить" data-q="Наскільки серйозно плануєте перехід на Python і що вже зробили для цього? | Покажіть pet-проєкт на FastAPI: що там реалізовано? | Чи готові розглянути пропозицію в межах $4 500?"></td>
+  <td class="idx num">5</td>
+  <td class="who">
+    <a class="nm" href="#c5" data-open>Ірина Шевчук (тест)</a>
+    
+    <div class="meta">Java Developer · Дніпро · 9 р. · $4 800</div>
+    <div><span class="tag t-ai" title="ШІ вважає кандидата сильнішим, ніж показують вимоги (радить «Уточнити») — гляньте резюме самі">ШІ: сильніший</span></div>
+    <div class="sum">Сильна Senior Java-розробниця з профільним досвідом платежів і PostgreSQL, яка хоче перейти в Python. Головна must-вимога (4 роки комерційного Python) не виконана; очікування ($4 800) вище бюджету.</div>
+  </td>
+  <td><span class="pct">57%</span><div class="cov" title="Яка частка вимог (за вагою) взагалі згадана в резюме">повнота 100%</div></td>
+  
+  <td class="hm s-lo"><span class="sr">Комерційний досвід розробки…: </span>0</td><td class="hm s-lo"><span class="sr">Розробка REST API…: </span>1</td><td class="hm s-hi"><span class="sr">PostgreSQL: </span>3</td><td class="hm s-hi"><span class="sr">Англійська не нижче…: </span>3</td><td class="hm s-lo"><span class="sr">Фонові задачі та…: </span>1</td><td class="hm s-hi"><span class="sr">Досвід з AWS…: </span>3</td><td class="hm s-lo"><span class="sr">Docker: </span>1</td><td class="hm s-hi"><span class="sr">Досвід у fintech…: </span>3</td><td class="hm s-hi"><span class="sr">Менторство: </span>3</td>
+  <td class="links"><a href="https://example.com/resume/iryna-shevchuk" target="_blank" rel="noopener">Robota.ua<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a><a href="#r5" data-tab="r" data-row="5">Резюме</a></td>
+  <td class="togc"><button type="button" class="tog" aria-expanded="false" aria-controls="d5">Деталі</button></td>
+</tr>
+<tr class="det g-failed" id="d5" data-g="failed" hidden><td colspan="15">
+  
+  <div class="dhead"><div class="dtabs" role="tablist" aria-label="Деталі кандидата">
+    <button type="button" role="tab" id="to5" aria-controls="o5" aria-selected="true" data-tab="o" data-row="5">Огляд і питання</button>
+    <button type="button" role="tab" id="te5" aria-controls="e5" aria-selected="false" tabindex="-1" data-tab="e" data-row="5">Оцінка з цитатами</button>
+    <button type="button" role="tab" id="tr5" aria-controls="r5" aria-selected="false" tabindex="-1" data-tab="r" data-row="5">Повне резюме <span class="muted">· 64 слів</span></button>
+  </div>
+    <a class="plink" href="https://example.com/resume/iryna-shevchuk" target="_blank" rel="noopener">Профіль на Robota.ua<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>
+  </div>
+  <div role="tabpanel" id="o5" aria-labelledby="to5" data-panel="o">
+    <div class="ov">
+      <div>
+        <p class="lead">Сильна Senior Java-розробниця з профільним досвідом платежів і PostgreSQL, яка хоче перейти в Python. Головна must-вимога (4 роки комерційного Python) не виконана; очікування ($4 800) вище бюджету.</p>
+        <ul class="flags">
+        
+        <li class="f-bad"><b>Не виконано:</b> Комерційний досвід розробки…</li>
+        <li class="f-warn"><b>Лише частково:</b> Розробка REST API…</li>
+        
+        <li class="f-ai"><b>Думка ШІ:</b> ШІ вважає кандидата сильнішим, ніж показують вимоги (радить «Уточнити») — гляньте резюме самі</li>
+        
+        
+        
+        
+        </ul>
+        <div class="sw">
+          <div><h3>Сильні сторони</h3><ul><li>Глибокий домен: процесинг карткових платежів, банки ЄС</li><li>Сильний PostgreSQL</li><li>Лідерський досвід, англійська B2</li></ul></div>
+          <div><h3>Слабкі сторони</h3><ul><li>Комерційного досвіду на Python немає</li><li>Очікування $4 800 перевищують бюджет $4 500</li><li>Буде період адаптації до Python-екосистеми</li></ul></div>
+          <div><h3>Суперечності та ризики</h3><ul><li>Заголовок посади Java Developer, а в навичках вказано Python без комерційного підтвердження</li></ul></div>
+        </div>
+      </div>
+      <div class="calls"><h3>Питання для першого дзвінка</h3><ol><li>Наскільки серйозно плануєте перехід на Python і що вже зробили для цього?</li><li>Покажіть pet-проєкт на FastAPI: що там реалізовано?</li><li>Чи готові розглянути пропозицію в межах $4 500?</li></ol></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="e5" aria-labelledby="te5" data-panel="e" hidden>
+    <table class="evid">
+    
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="req-m">Комерційний досвід розробки…</span> <span class="small muted">(R1, обовʼязково)</span><div class="small muted">9 років комерційно на Java; Python — скрипти й некомерційний pet-проєкт близько року.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">Розробка REST API…</span> <span class="small muted">(R2, обовʼязково)</span><div class="small muted">Pet-проєкт на FastAPI (некомерційний); комерційні REST-сервіси на Spring Boot.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">PostgreSQL</span> <span class="small muted">(R3, обовʼязково)</span><div class="small muted">PostgreSQL: проєктування схем, тюнінг запитів у BankTech Solutions.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="req-m">Англійська не нижче…</span> <span class="small muted">(R4, обовʼязково)</span><div class="small muted">B2, проєкти для банків Європи.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="">Фонові задачі та…</span> <span class="small muted">(R5, бажано)</span><div class="small muted">Kafka та асинхронна обробка в Java-стеку; Celery/asyncio не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Досвід з AWS…</span> <span class="small muted">(R6, бажано)</span><div class="small muted">AWS EKS.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="">Docker</span> <span class="small muted">(R7, бажано)</span><div class="small muted">Kubernetes (EKS) передбачає контейнери; Docker і CI/CD прямо не названо.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Досвід у fintech…</span> <span class="small muted">(R8, бажано)</span><div class="small muted">Процесинг карткових платежів у BankTech Solutions, проєкти для банків.</div></td></tr>
+    
+    <tr><td class="hm s-hi">3</td>
+        <td><span class="">Менторство</span> <span class="small muted">(R9, бажано)</span><div class="small muted">Тімлід групи з 4 розробників.</div></td></tr>
+    
+    </table>
+    <div class="dmeta">Дніпро · очікування $4 800 · впевненість ШІ: висока</div>
+  </div>
+  <div role="tabpanel" id="r5" aria-labelledby="tr5" data-panel="r" hidden>
+    <div class="rtext"><p>Senior Java Developer, 9 років.</p>
+<div class="gap"></div>
+<ul>
+<li>2020 – дотепер, BankTech Solutions, Senior Java Developer. Мікросервіси на Spring Boot для процесингу карткових платежів, PostgreSQL (проєктування схем, тюнінг запитів), Kafka, AWS EKS. Тімлід групи з 4 розробників.</li>
+<li>2017 – 2020, EPAM, Java Developer. Проєкти для банків Європи.</li>
+</ul>
+<div class="gap"></div>
+<p>Python: пишу скрипти автоматизації та pet-проєкт на FastAPI (близько року, некомерційно). Хочу перейти в Python-розробку.</p>
+<p>Англійська: B2.</p>
+<p>Освіта: ДНУ, 2017.</p></div>
+    <p class="small muted m-0 mt-2">Збережена копія з порталу без контактів, віку й дати народження.</p>
+  </div>
+  <a href="#rank" class="back" data-close="5">↑ Згорнути</a>
+</td></tr>
+
+
+
+<tr class="cand g-failed" id="c6" data-g="failed" data-src="Work.ua" data-s="андрій мельник (тест) python developer львів, віддалено work.ua" data-id="446380c3f162">
+  <td class="pick"><input type="checkbox" class="pk" aria-label="Відібрати: Андрій Мельник (тест), Python Developer"
+    data-id="446380c3f162" data-name="Андрій Мельник (тест)" data-title="Python Developer" data-loc="Львів" data-sal="$3 000"
+    data-url="https://example.com/resume/andrii-melnyk" data-pct="20–25%" data-g="Не підходить" data-q="(не рекомендовано до дзвінка)"></td>
+  <td class="idx num">6</td>
+  <td class="who">
+    <a class="nm" href="#c6" data-open>Андрій Мельник (тест)</a>
+    
+    <div class="meta">Python Developer · Львів · 3.5 р. · $3 000</div>
+    <div></div>
+    <div class="sum">Міцний Middle на Flask/MySQL у логістиці, але не закриває кілька обов'язкових вимог: рівень англійської нижче B1, PostgreSQL лише базово, стек фреймворків інший.</div>
+  </td>
+  <td><span class="pct">20–25%</span><div class="cov" title="Яка частка вимог (за вагою) взагалі згадана в резюме">повнота 95%</div></td>
+  
+  <td class="hm s-lo"><span class="sr">Комерційний досвід розробки…: </span>1</td><td class="hm s-lo"><span class="sr">Розробка REST API…: </span>1</td><td class="hm s-lo"><span class="sr">PostgreSQL: </span>1</td><td class="hm s-lo"><span class="sr">Англійська не нижче…: </span>0</td><td class="hm s-lo"><span class="sr">Фонові задачі та…: </span>0</td><td class="hm s-lo"><span class="sr">Досвід з AWS…: </span>0</td><td class="hm s-lo"><span class="sr">Docker: </span>1</td><td class="hm s-lo"><span class="sr">Досвід у fintech…: </span>0</td><td class="hm s-na"><span class="sr">Менторство: </span>—</td>
+  <td class="links"><a href="https://example.com/resume/andrii-melnyk" target="_blank" rel="noopener">Work.ua<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a><a href="#r6" data-tab="r" data-row="6">Резюме</a></td>
+  <td class="togc"><button type="button" class="tog" aria-expanded="false" aria-controls="d6">Деталі</button></td>
+</tr>
+<tr class="det g-failed" id="d6" data-g="failed" hidden><td colspan="15">
+  
+  <div class="dhead"><div class="dtabs" role="tablist" aria-label="Деталі кандидата">
+    <button type="button" role="tab" id="to6" aria-controls="o6" aria-selected="true" data-tab="o" data-row="6">Огляд і питання</button>
+    <button type="button" role="tab" id="te6" aria-controls="e6" aria-selected="false" tabindex="-1" data-tab="e" data-row="6">Оцінка з цитатами</button>
+    <button type="button" role="tab" id="tr6" aria-controls="r6" aria-selected="false" tabindex="-1" data-tab="r" data-row="6">Повне резюме <span class="muted">· 64 слів</span></button>
+  </div>
+    <a class="plink" href="https://example.com/resume/andrii-melnyk" target="_blank" rel="noopener">Профіль на Work.ua<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>
+  </div>
+  <div role="tabpanel" id="o6" aria-labelledby="to6" data-panel="o">
+    <div class="ov">
+      <div>
+        <p class="lead">Міцний Middle на Flask/MySQL у логістиці, але не закриває кілька обов'язкових вимог: рівень англійської нижче B1, PostgreSQL лише базово, стек фреймворків інший.</p>
+        <ul class="flags">
+        
+        <li class="f-bad"><b>Не виконано:</b> Англійська не нижче…</li>
+        <li class="f-warn"><b>Лише частково:</b> Комерційний досвід розробки…; Розробка REST API…; PostgreSQL</li>
+        
+        
+        
+        
+        
+        
+        </ul>
+        <div class="sw">
+          <div><h3>Сильні сторони</h3><ul><li>Стабільний досвід в одній компанії, від стажера до розробника</li><li>Досвід з REST API для мобільного застосунку</li></ul></div>
+          <div><h3>Слабкі сторони</h3><ul><li>Англійська A2 — нижче вимоги B1</li><li>Немає досвіду з Django/FastAPI</li><li>PostgreSQL базово, основна БД MySQL</li><li>Немає хмари, черг, fintech</li></ul></div>
+          <div><h3>Суперечності та ризики</h3><span class="muted small">Не виявлено</span></div>
+        </div>
+      </div>
+      <div class="calls"><h3>Питання для першого дзвінка</h3><ol><li>(не рекомендовано до дзвінка)</li></ol></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="e6" aria-labelledby="te6" data-panel="e" hidden>
+    <table class="evid">
+    
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">Комерційний досвід розробки…</span> <span class="small muted">(R1, обовʼязково)</span><div class="small muted">Комерційно з 03.2023 — близько 3,7 року, плюс пів року стажування; трохи менше 4 років.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">Розробка REST API…</span> <span class="small muted">(R2, обовʼязково)</span><div class="small muted">REST API на Flask; Django/DRF чи FastAPI у резюме не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">PostgreSQL</span> <span class="small muted">(R3, обовʼязково)</span><div class="small muted">Основна БД — MySQL, PostgreSQL «базово»; оптимізації запитів не описано.</div></td></tr>
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="req-m">Англійська не нижче…</span> <span class="small muted">(R4, обовʼязково)</span><div class="small muted">Pre-Intermediate (A2), лише читання документації.</div></td></tr>
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="">Фонові задачі та…</span> <span class="small muted">(R5, бажано)</span><div class="small muted">У резюме не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="">Досвід з AWS…</span> <span class="small muted">(R6, бажано)</span><div class="small muted">У резюме не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="">Docker</span> <span class="small muted">(R7, бажано)</span><div class="small muted">Docker лише для локальної розробки; CI/CD не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="">Досвід у fintech…</span> <span class="small muted">(R8, бажано)</span><div class="small muted">Досвід у логістиці, не fintech.</div></td></tr>
+    
+    <tr><td class="hm s-na">—</td>
+        <td><span class="">Менторство</span> <span class="small muted">(R9, бажано)</span><div class="small muted">У резюме не згадано.</div></td></tr>
+    
+    </table>
+    <div class="dmeta">Львів, віддалено · очікування $3 000 · впевненість ШІ: висока</div>
+  </div>
+  <div role="tabpanel" id="r6" aria-labelledby="tr6" data-panel="r" hidden>
+    <div class="rtext"><p>Python Developer.</p>
+<div class="gap"></div>
+<h5 class="rsec">Досвід роботи</h5>
+<ul>
+<li>03.2023 – дотепер, ТОВ «ЛогістікСофт», Python-розробник. Розробка внутрішніх сервісів на Flask, REST API для мобільного застосунку водіїв, база MySQL. Писав скрипти парсингу накладних. Docker для локальної розробки.</li>
+<li>09.2022 – 02.2023, стажування в цій же компанії.</li>
+</ul>
+<div class="gap"></div>
+<p>Навички: Python, Flask, SQLAlchemy, MySQL, базово PostgreSQL, Docker, Git, Linux.</p>
+<p>Англійська: Pre-Intermediate, читаю документацію.</p>
+<p>Освіта: ЛНУ ім. Франка, комп&#39;ютерні науки, 2022.</p></div>
+    <p class="small muted m-0 mt-2">Збережена копія з порталу без контактів, віку й дати народження.</p>
+  </div>
+  <a href="#rank" class="back" data-close="6">↑ Згорнути</a>
+</td></tr>
+
+
+
+<tr class="cand g-failed" id="c7" data-g="failed" data-src="Work.ua" data-s="дмитро лисенко (тест) junior python developer одеса work.ua" data-id="6e433af10bf8">
+  <td class="pick"><input type="checkbox" class="pk" aria-label="Відібрати: Дмитро Лисенко (тест), Junior Python Developer"
+    data-id="6e433af10bf8" data-name="Дмитро Лисенко (тест)" data-title="Junior Python Developer" data-loc="Одеса" data-sal="$1 200"
+    data-url="https://example.com/resume/dmytro-lysenko" data-pct="20%" data-g="Не підходить" data-q="(не рекомендовано до дзвінка)"></td>
+  <td class="idx num">7</td>
+  <td class="who">
+    <a class="nm" href="#c7" data-open>Дмитро Лисенко (тест)</a>
+    
+    <div class="meta">Junior Python Developer · Одеса · 2 р. · $1 200</div>
+    <div></div>
+    <div class="sum">Junior з ~2 роками досвіду на Django. Може бути цікавим для молодшої позиції, але не для Middle+/Senior.</div>
+  </td>
+  <td><span class="pct">20%</span><div class="cov" title="Яка частка вимог (за вагою) взагалі згадана в резюме">повнота 100%</div></td>
+  
+  <td class="hm s-lo"><span class="sr">Комерційний досвід розробки…: </span>0</td><td class="hm s-lo"><span class="sr">Розробка REST API…: </span>1</td><td class="hm s-lo"><span class="sr">PostgreSQL: </span>1</td><td class="hm s-md"><span class="sr">Англійська не нижче…: </span>2</td><td class="hm s-lo"><span class="sr">Фонові задачі та…: </span>0</td><td class="hm s-lo"><span class="sr">Досвід з AWS…: </span>0</td><td class="hm s-lo"><span class="sr">Docker: </span>1</td><td class="hm s-lo"><span class="sr">Досвід у fintech…: </span>0</td><td class="hm s-lo"><span class="sr">Менторство: </span>0</td>
+  <td class="links"><a href="https://example.com/resume/dmytro-lysenko" target="_blank" rel="noopener">Work.ua<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a><a href="#r7" data-tab="r" data-row="7">Резюме</a></td>
+  <td class="togc"><button type="button" class="tog" aria-expanded="false" aria-controls="d7">Деталі</button></td>
+</tr>
+<tr class="det g-failed" id="d7" data-g="failed" hidden><td colspan="15">
+  
+  <div class="dhead"><div class="dtabs" role="tablist" aria-label="Деталі кандидата">
+    <button type="button" role="tab" id="to7" aria-controls="o7" aria-selected="true" data-tab="o" data-row="7">Огляд і питання</button>
+    <button type="button" role="tab" id="te7" aria-controls="e7" aria-selected="false" tabindex="-1" data-tab="e" data-row="7">Оцінка з цитатами</button>
+    <button type="button" role="tab" id="tr7" aria-controls="r7" aria-selected="false" tabindex="-1" data-tab="r" data-row="7">Повне резюме <span class="muted">· 29 слів</span></button>
+  </div>
+    <a class="plink" href="https://example.com/resume/dmytro-lysenko" target="_blank" rel="noopener">Профіль на Work.ua<span aria-hidden="true"> ↗</span><span class="sr"> (нова вкладка)</span></a>
+  </div>
+  <div role="tabpanel" id="o7" aria-labelledby="to7" data-panel="o">
+    <div class="ov">
+      <div>
+        <p class="lead">Junior з ~2 роками досвіду на Django. Може бути цікавим для молодшої позиції, але не для Middle+/Senior.</p>
+        <ul class="flags">
+        
+        <li class="f-bad"><b>Не виконано:</b> Комерційний досвід розробки…</li>
+        <li class="f-warn"><b>Лише частково:</b> Розробка REST API…; PostgreSQL</li>
+        
+        
+        
+        
+        
+        
+        </ul>
+        <div class="sw">
+          <div><h3>Сильні сторони</h3><ul><li>Релевантний базовий стек Django/DRF + PostgreSQL</li><li>Англійська B1</li></ul></div>
+          <div><h3>Слабкі сторони</h3><ul><li>Стаж ~2 роки замість 4+</li><li>Немає досвіду з оптимізацією БД, чергами, хмарою, fintech</li></ul></div>
+          <div><h3>Суперечності та ризики</h3><span class="muted small">Не виявлено</span></div>
+        </div>
+      </div>
+      <div class="calls"><h3>Питання для першого дзвінка</h3><ol><li>(не рекомендовано до дзвінка)</li></ol></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="e7" aria-labelledby="te7" data-panel="e" hidden>
+    <table class="evid">
+    
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="req-m">Комерційний досвід розробки…</span> <span class="small muted">(R1, обовʼязково)</span><div class="small muted">Комерційно з 2024 року — близько 2 років, Junior.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">Розробка REST API…</span> <span class="small muted">(R2, обовʼязково)</span><div class="small muted">Django/DRF, CRUD API для інтернет-магазинів.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="req-m">PostgreSQL</span> <span class="small muted">(R3, обовʼязково)</span><div class="small muted">PostgreSQL у стеку; проєктування й оптимізацію не описано.</div></td></tr>
+    
+    <tr><td class="hm s-md">2</td>
+        <td><span class="req-m">Англійська не нижче…</span> <span class="small muted">(R4, обовʼязково)</span><div class="small muted">B1.</div></td></tr>
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="">Фонові задачі та…</span> <span class="small muted">(R5, бажано)</span><div class="small muted">У резюме не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="">Досвід з AWS…</span> <span class="small muted">(R6, бажано)</span><div class="small muted">У резюме не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-lo">1</td>
+        <td><span class="">Docker</span> <span class="small muted">(R7, бажано)</span><div class="small muted">Docker; CI/CD не згадано.</div></td></tr>
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="">Досвід у fintech…</span> <span class="small muted">(R8, бажано)</span><div class="small muted">Немає fintech-досвіду.</div></td></tr>
+    
+    <tr><td class="hm s-lo">0</td>
+        <td><span class="">Менторство</span> <span class="small muted">(R9, бажано)</span><div class="small muted">Junior, менторства немає.</div></td></tr>
+    
+    </table>
+    <div class="dmeta">Одеса · очікування $1 200 · впевненість ШІ: висока</div>
+  </div>
+  <div role="tabpanel" id="r7" aria-labelledby="tr7" data-panel="r" hidden>
+    <div class="rtext"><p>Junior Python Developer.</p>
+<div class="gap"></div>
+<ul>
+<li>2024 – дотепер, WebStudio, Junior Python Developer. Django, DRF, PostgreSQL, Docker. Розробка CRUD API для інтернет-магазинів.</li>
+<li>2023, курси Python Pro (Hillel).</li>
+</ul>
+<div class="gap"></div>
+<p>Англійська: B1.</p>
+<p>Освіта: ОНПУ, 2023.</p></div>
+    <p class="small muted m-0 mt-2">Збережена копія з порталу без контактів, віку й дати народження.</p>
+  </div>
+  <a href="#rank" class="back" data-close="7">↑ Згорнути</a>
+</td></tr>
+</tbody>
+
+<tbody><tr class="empty" id="empty" hidden><td colspan="15">Нікого не знайдено. Змініть фільтр або пошук.</td></tr></tbody>
+</table>
+</div>
+
+<p class="small muted mt-4">Звіт згенеровано автоматично (оцінки: claude-session). Контакти кандидатів відкривайте лише для відібраних.</p>
+</main>
+<script>
+(function(){
+const KEY = "picked:" + document.title;
+let picked = {};
+try { picked = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const boxes = $$(".pk"), rows = $$("tr.cand");
+const state = {g: "all", src: "", q: "", only: false, qres: false};
+const resCache = {};
+function resText(r){ if (!(r.id in resCache)) { const t = det(r).querySelector(".rtext");
+  resCache[r.id] = t ? t.textContent.toLowerCase() : ""; } return resCache[r.id]; }
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(picked)); } catch (e) {} }
+function updCount(){ const n = Object.keys(picked).length;
+  $("#cnt").textContent = "Відібрано: " + n; $("#copyBtn").textContent = "Скопіювати (" + n + ")";
+  $("#copyBtn").disabled = !n; $("#onlyPicked").textContent = "★ Відібрані" + (n ? " (" + n + ")" : ""); }
+boxes.forEach(b => { b.checked = !!picked[b.dataset.id];
+  b.addEventListener("change", () => { if (b.checked) picked[b.dataset.id] = 1; else delete picked[b.dataset.id];
+    save(); updCount(); if (state.only) apply(); }); });
+
+function det(row){ return document.getElementById("d" + row.id.slice(1)); }
+function showTab(n, tab, focus){
+  const d = document.getElementById("d" + n);
+  d.querySelectorAll("[role=tab]").forEach(t => { const on = t.dataset.tab === tab;
+    t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+  d.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== tab); }
+function setOpen(row, open){ const d = det(row), btn = row.querySelector(".tog");
+  d.hidden = !open; row.classList.toggle("open", open); btn.setAttribute("aria-expanded", open);
+  btn.textContent = open ? "Згорнути" : "Деталі"; }
+
+function apply(){
+  let shown = 0; const vis = {};
+  rows.forEach(r => {
+    const ok = (state.g === "all" || r.dataset.g === state.g) && (!state.src || r.dataset.src === state.src)
+      && (!state.q || r.dataset.s.includes(state.q) || (state.qres && resText(r).includes(state.q)))
+      && (!state.only || picked[r.dataset.id]);
+    r.hidden = !ok; if (!ok) det(r).hidden = true; else if (r.classList.contains("open")) det(r).hidden = false;
+    if (ok) { shown++; vis[r.dataset.g] = 1; }
+  });
+  $$("tbody[data-sec]").forEach(tb => tb.hidden = !vis[tb.dataset.sec]);
+  $("#empty").hidden = shown > 0;
+  $$("button[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === state.g));
+  $("#onlyPicked").setAttribute("aria-pressed", state.only);
+}
+$$("button[data-f]").forEach(b => b.addEventListener("click", () => {
+  state.g = (b.classList.contains("tile") && state.g === b.dataset.f) ? "all" : b.dataset.f; apply(); }));
+const src = $("#src"); if (src) src.addEventListener("change", () => { state.src = src.value; apply(); });
+$("#q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); apply(); });
+$("#qres").addEventListener("change", e => { state.qres = e.target.checked; apply(); });
+$("#onlyPicked").addEventListener("click", () => { state.only = !state.only; apply(); });
+$("#expandAll").addEventListener("click", e => {
+  const open = e.target.dataset.open !== "1"; e.target.dataset.open = open ? "1" : "";
+  e.target.textContent = open ? "Згорнути всі" : "Розгорнути всі";
+  rows.forEach(r => { if (!r.hidden) setOpen(r, open); }); });
+
+rows.forEach(r => {
+  r.querySelector(".tog").addEventListener("click", e => { e.stopPropagation(); setOpen(r, det(r).hidden); });
+  r.addEventListener("click", e => { if (e.target.closest("a,input,button,label")) return; setOpen(r, det(r).hidden); });
+});
+function openHash(){ const id = location.hash.slice(1); const r = id && document.getElementById(id);
+  if (r && r.classList.contains("cand")) { if (r.hidden) { state.g = "all"; state.src = ""; state.q = ""; state.only = false;
+      $("#q").value = ""; if (src) src.value = ""; apply(); }
+    setOpen(r, true); r.scrollIntoView({block: "start"}); r.querySelector(".tog").focus({preventScroll: true}); } }
+document.addEventListener("click", e => {
+  const tb = e.target.closest("[data-tab]"); if (tb) { e.preventDefault(); const n = tb.dataset.row, r = document.getElementById("c" + n);
+    const fromRow = !tb.closest(".dtabs"); setOpen(r, true); showTab(n, tb.dataset.tab, true);
+    if (fromRow) r.scrollIntoView({block: "start"}); return; }
+  const a = e.target.closest("a[data-open]"); if (a) { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); openHash(); return; }
+  const c = e.target.closest("a[data-close]"); if (c) { e.preventDefault(); const r = document.getElementById("c" + c.dataset.close);
+    setOpen(r, false); r.scrollIntoView({block: "center"}); r.querySelector(".tog").focus(); } });
+window.addEventListener("hashchange", openHash);
+document.addEventListener("keydown", e => {   // стрілки між вкладками деталей
+  const t = e.target.closest && e.target.closest("[role=tab]"); if (!t || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+  const tabs = [...t.parentNode.querySelectorAll("[role=tab]")], k = tabs.indexOf(t);
+  const nx = tabs[(k + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; showTab(nx.dataset.row, nx.dataset.tab, true); e.preventDefault(); });
+
+function pickedText(){
+  return boxes.filter(b => b.checked).map((b, i) => {
+    const d = b.dataset, head = [d.name, d.title, d.loc, d.sal].filter(Boolean).join(" · ");
+    return `${i + 1}. ${head}\n   ${d.g}, збіг ${d.pct}${d.url ? "\n   " + d.url : ""}${d.q ? "\n   Питання: " + d.q : ""}`;
+  }).join("\n\n");
+}
+$("#copyBtn").addEventListener("click", () => {
+  const text = pickedText(), n = boxes.filter(b => b.checked).length, box = $("#copybox");
+  const fallback = () => { box.classList.add("on"); const t = box.querySelector("textarea"); t.value = text; t.focus(); t.select(); };
+  if (!navigator.clipboard) return fallback();
+  navigator.clipboard.writeText(text).then(() => { box.classList.remove("on");
+    $("#cnt").textContent = "Скопійовано: " + n; $("#copyBtn").textContent = "Скопійовано ✓"; setTimeout(updCount, 2500); }, fallback);
+});
+function barH(){ const bar = $("#bar"); const h = getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
+  const th = $("#rank thead th"), hh = th && getComputedStyle(th).position === "sticky" ? $("#rank thead").offsetHeight : 0;
+  document.documentElement.style.setProperty("--barh", h + "px");
+  document.documentElement.style.setProperty("--headh", hh + "px"); }
+window.addEventListener("resize", barH); barH();
+updCount(); apply(); openHash();
+})();
+</script>
+</body></html>

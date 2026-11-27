@@ -1,0 +1,49 @@
+# --- Персональні дані кандидатів: НІКОЛИ не комітити ---
+# прогони конкретних вакансій (резюме, оцінки, звіти, фото)
+runs/
+vacancies/
+screens/
+uploads/
+resumes/
+# бази кандидатів
+*.db
+*.sqlite
+*.sqlite3
+recruiter-mvp/data/
+# реальні звіти й вивантаження (демо в examples/ дозволено нижче)
+report*.html
+report*.xlsx
+candidates*.json
+evals*.json
+tasks*.json
+photos*.json
+enrichment*.json
+resume_map.json
+*_dump*.txt
+dump*.txt
+# LinkedIn PDF та інші файли резюме
+*.pdf
+*.docx
+*.doc
+# демо з вигаданими людьми — дозволено
+!recruiter-mvp/examples/**
+!recruiter-mvp/archive/examples_it_demo/**
+!portal-research/candidate.example.json
+!portal-research/candidate.schema.json
+
+# --- Секрети й сесії порталів ---
+.env
+.env.*
+*.key
+cookies*.json
+*cookies*
+secrets*
+
+# --- Згенероване ---
+__pycache__/
+*.pyc
+kb-recruiting/build/
+kb-recruiting/research/raw/*.pdf
+node_modules/
+.DS_Store
+Thumbs.db
